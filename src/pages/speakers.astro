@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="For speakers" description="How to share the code and data from your demo.">
+  <article class="page">
+    <h1>For speakers</h1>
+    <p class="lead">
+      Sharing the code and data from your demo is optional. If you do, the audience can find it
+      from the event page and build on it.
+    </p>
+
+    <div class="prose">
+      <h2>How it works</h2>
+      <ol>
+        <li>
+          <strong>Send us your GitHub username.</strong> We create a repository for your demo in
+          our GitHub organisation and give you maintainer access. It stays yours to run; we can
+          help with edits.
+        </li>
+        <li>
+          <strong>Upload what you want to share.</strong> Code, notebooks, prompts, agent
+          configurations, small datasets, a recording. A short README saying what the demo shows
+          and how to run it is the most useful part.
+        </li>
+        <li>
+          <strong>Pick a licence.</strong> The repository comes with a note on the common choices.
+          Without a licence, others may look but not reuse.
+        </li>
+        <li>
+          <strong>Tell us when it is ready.</strong> We link it next to your demo on the event page.
+        </li>
+      </ol>
+
+      <h2>Other ways</h2>
+      <ul>
+        <li>
+          <strong>You already have a repository.</strong> Send us the link and we link to it
+          directly. If you like, we also keep a copy in our organisation.
+        </li>
+        <li>
+          <strong>You do not use GitHub.</strong> Email us the files and we upload them for you.
+        </li>
+        <li>
+          <strong>Large data</strong> (more than about 100 MB per file) goes better on Zenodo or a
+          similar archive. Link it from the README.
+        </li>
+        <li><strong>Nothing to share.</strong> That is fine. Your demo is listed without a link.</li>
+      </ul>
+
+      <h2>Before you upload</h2>
+      <ul>
+        <li>Remove API keys, passwords and access tokens.</li>
+        <li>Only share data you are allowed to share: no personal data, nothing under embargo.</li>
+        <li>The repositories are public.</li>
+      </ul>
+    </div>
+  </article>
+</Base>

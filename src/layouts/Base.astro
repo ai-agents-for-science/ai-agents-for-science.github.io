@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/jost';
+import '@fontsource-variable/jost/wght-italic.css';
+import '../styles/site.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const site = 'AI Agents for Science Zurich';
+const {
+  title,
+  description = 'A monthly demo night in Zurich where researchers from every science show AI agents doing real research. Only interactive live demos, no slides.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-style="a">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · ${site}` : site}</title>
+    <meta name="description" content={description} />
+    <!-- TEMPORARY: lets us compare the three design drafts (see /styles/). Remove with the unused styles. -->
+    <script is:inline>
+      (function () {
+        var s = new URLSearchParams(location.search).get('style');
+        if (s) sessionStorage.setItem('style', s);
+        s = s || sessionStorage.getItem('style');
+        if (s === 'a' || s === 'b' || s === 'c') document.documentElement.dataset.style = s;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-head">
+      <a class="brand" href="/">AI Agents for Science <span>Zurich</span></a>
+      <nav>
+        <a href="/">Events</a>
+        <a href="/speakers/">For speakers</a>
+        <a href="https://luma.com/ai-agents-for-science-zurich">Luma</a>
+        <a href="https://github.com/ai-agents-for-science">GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-foot">
+      <p>AI Agents for Science Zurich · a monthly demo night at ETH Zurich</p>
+      <p>
+        <a href="https://luma.com/ai-agents-for-science-zurich">Follow on Luma</a>
+        <a href="https://github.com/ai-agents-for-science">Code and data on GitHub</a>
+      </p>
+    </footer>
+  </body>
+</html>

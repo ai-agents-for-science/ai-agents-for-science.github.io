@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import { type Event, isUpcoming, zipUrl } from '../lib/events';
+
+interface Props {
+  event: Event;
+}
+const { event } = Astro.props;
+const { data } = event;
+const { Content } = await render(event);
+const upcoming = isUpcoming(event);
+const groups = [
+  { label: upcoming ? 'Confirmed demos' : 'Demos', demos: data.demos.filter((d) => d.kind === 'stage') },
+  { label: 'Demo tables', demos: data.demos.filter((d) => d.kind === 'table') },
+].filter((g) => g.demos.length > 0);
+---
+
+<div class="event-detail">
+  {data.todo && <p class="todo">To do before publishing: {data.todo}</p>}
+
+  {
+    upcoming ? (
+      <p class="actions">
+        <a class="button" href={data.luma}>Register on Luma</a>
+      </p>
+    ) : (
+      <p class="actions">
+        <a href={data.luma}>Event page on Luma</a>
+      </p>
+    )
+  }
+
+  {
+    groups.map((group) => (
+      <section class="demo-group">
+        <h3>{group.label}</h3>
+        <ul class="demos">
+          {group.demos.map((demo) => (
+            <li class="demo">
+              <span class="demo-field">{demo.field}</span>
+              <span class="demo-main">
+                <span class="demo-title">{demo.title ?? 'Title to be announced'}</span>
+                <span class="demo-who">
+                  {demo.speakers}
+                  {demo.affiliation && `, ${demo.affiliation}`}
+                  {demo.note && ` (${demo.note})`}
+                </span>
+              </span>
+              <span class="demo-links">
+                {demo.repo && <a href={demo.repo}>Code &amp; data</a>}
+                {demo.repo && zipUrl(demo.repo) && <a href={zipUrl(demo.repo)}>ZIP</a>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <section class="about">
+    <h3>About</h3>
+    <div class="prose">
+      <Content />
+    </div>
+  </section>
+</div>
