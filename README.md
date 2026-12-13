@@ -48,9 +48,7 @@ git commit -m "Say in a few words what you changed"
 git push
 ```
 
-Pushing needs write access to the repository; members of the organisation have it. You do
-not need to fork: a fork is a separate copy under your own account, meant for people
-outside the organisation.
+Pushing needs write access to the repository; members of the organisation have it.
 
 ## Add or change an event
 
