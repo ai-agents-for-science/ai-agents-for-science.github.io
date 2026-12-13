@@ -1,0 +1,91 @@
+---
+// TEMPORARY stand-in for a demo screenshot, until speakers send real images.
+// It draws an abstract screen (terminal, notebook, agent trace or graph) with the demo's
+// title and is marked "Mockup" so nobody takes it for a real result.
+import type { Demo } from '../lib/events';
+
+interface Props {
+  demo: Demo;
+  variant: number;
+}
+const { demo, variant } = Astro.props;
+const kinds = ['terminal', 'notebook', 'trace', 'graph'] as const;
+const kind = kinds[variant % kinds.length];
+const title = demo.title ?? 'title to be announced';
+// Line widths in percent, so the placeholder text looks different on every frame.
+const lines = [72, 54, 88, 40, 66, 80, 48].map((w) => ((w + variant * 17) % 60) + 30);
+---
+
+<div class={`mockup mockup-${kind}`} aria-hidden="true">
+  <div class="mockup-bar">
+    <i></i><i></i><i></i>
+    <span>{demo.field.toLowerCase()}</span>
+  </div>
+  {
+    kind === 'terminal' && (
+      <div class="mockup-body">
+        <p class="mockup-cmd">$ agent run "{title}"</p>
+        {lines.slice(0, 5).map((w, i) => (
+          <p class="mockup-line">
+            <span class="mockup-step">{i < 4 ? '✓' : '▸'}</span>
+            <b style={`width:${w}%`} />
+          </p>
+        ))}
+      </div>
+    )
+  }
+  {
+    kind === 'notebook' && (
+      <div class="mockup-body">
+        <p class="mockup-cell">
+          <span>[1]</span>
+          <b style={`width:${lines[0]}%`} />
+        </p>
+        <svg class="mockup-plot" viewBox="0 0 200 70" preserveAspectRatio="none">
+          <polyline points={`0,60 30,${48 - variant * 3} 60,44 90,${30 + (variant % 3) * 6} 120,26 150,${18 + (variant % 4) * 3} 200,10`} />
+          <line x1="0" y1="69" x2="200" y2="69" />
+        </svg>
+        <p class="mockup-cell">
+          <span>[2]</span>
+          <b style={`width:${lines[2]}%`} />
+        </p>
+      </div>
+    )
+  }
+  {
+    kind === 'trace' && (
+      <div class="mockup-body">
+        <p class="mockup-msg mockup-msg-user">{title}</p>
+        <p class="mockup-msg">
+          <b style={`width:${lines[1]}%`} />
+          <b style={`width:${lines[3]}%`} />
+        </p>
+        <p class="mockup-tool">tool call · {demo.field.toLowerCase()}</p>
+        <p class="mockup-msg">
+          <b style={`width:${lines[4]}%`} />
+        </p>
+      </div>
+    )
+  }
+  {
+    kind === 'graph' && (
+      <div class="mockup-body">
+        <svg class="mockup-net" viewBox="0 0 200 100">
+          <path d={`M20,50 L70,${20 + variant * 4} L130,30 L180,55 M70,${20 + variant * 4} L90,80 L150,78 L180,55 M20,50 L90,80`} />
+          {[
+            [20, 50],
+            [70, 20 + variant * 4],
+            [130, 30],
+            [180, 55],
+            [90, 80],
+            [150, 78],
+          ].map(([cx, cy], i) => (
+            <circle cx={cx} cy={cy} r={i === 3 ? 7 : 4.5} class={i === 3 ? 'is-goal' : ''} />
+          ))}
+        </svg>
+        <p class="mockup-caption">{title}</p>
+      </div>
+    )
+  }
+  <span class="mockup-stamp">Mockup</span>
+</div>

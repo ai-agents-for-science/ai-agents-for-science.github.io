@@ -1,47 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
-import EventDetail from '../components/EventDetail.astro';
-import { getEvents, formatDate } from '../lib/events';
+import DemoGallery from '../components/DemoGallery.astro';
+import { getDemos } from '../lib/events';
 
-const { upcoming, past } = await getEvents();
-const sections = [
-  { label: 'Upcoming', events: upcoming, open: true },
-  { label: 'Past events', events: past, open: false },
-].filter((s) => s.events.length > 0);
+const demos = await getDemos();
 ---
 
 <Base>
-  <section class="intro">
-    <h1>Showcasing agents doing real research</h1>
-    <p class="lead">
-      A monthly demo night in Zurich where researchers from every science show AI agents doing real
-      research. Only interactive live demos, no slides.
-    </p>
-    <img class="cover" src="/cover.jpg" alt="Diagram of an agent's path through hypotheses, tools, experiments and environment" width="2500" height="714" />
+  <section class="intro intro-home">
+    <div>
+      <h1>Showcasing agents doing real research</h1>
+      <p class="lead">
+        A monthly demo night in Zurich where researchers from every science show AI agents doing real
+        research. Only interactive live demos, no slides.
+      </p>
+    </div>
+    <img class="logo" src="/logo.png" alt="AI Agents for Science Zurich logo: an agent's path through hypotheses, tools, experiments and environment" width="640" height="560" />
   </section>
 
-  {
-    sections.map((section) => (
-      <section class="event-list">
-        <h2>{section.label}</h2>
-        {section.events.map((event, i) => (
-          <details class="event" id={event.id} open={section.open && i === 0}>
-            <summary>
-              <time datetime={event.data.date.toISOString().slice(0, 10)}>
-                {formatDate(event.data.date, 'short')}
-              </time>
-              <span class="event-title">
-                {event.data.title}
-                {event.data.number && <span class="event-number">No. {event.data.number}</span>}
-              </span>
-              <span class="event-meta">
-                {event.data.start}–{event.data.end} · {event.data.venue ?? event.data.city}
-              </span>
-            </summary>
-            <EventDetail event={event} />
-          </details>
-        ))}
-      </section>
-    ))
-  }
+  <DemoGallery demos={demos} />
+
+  <p class="all-events"><a href="/events/">All events and registration →</a></p>
 </Base>

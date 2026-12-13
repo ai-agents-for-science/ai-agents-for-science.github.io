@@ -35,7 +35,7 @@ const {
     <header class="site-head">
       <a class="brand" href="/">AI Agents for Science <span>Zurich</span></a>
       <nav>
-        <a href="/">Events</a>
+        <a href="/events/">Events</a>
         <a href="/speakers/">For speakers</a>
         <a href="https://luma.com/ai-agents-for-science-zurich">Luma</a>
         <a href="https://github.com/ai-agents-for-science">GitHub</a>
@@ -51,5 +51,30 @@ const {
         <a href="https://github.com/ai-agents-for-science">Code and data on GitHub</a>
       </p>
     </footer>
+    <script>
+      // Lights up the background dot grid around the mouse pointer (see body::before in
+      // site.css). Off for touch screens and for visitors who turn off animations.
+      if (matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+        const root = document.documentElement;
+        let x = 0;
+        let y = 0;
+        let queued = false;
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            x = e.clientX;
+            y = e.clientY;
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(() => {
+              root.style.setProperty('--mx', `${x}px`);
+              root.style.setProperty('--my', `${y}px`);
+              queued = false;
+            });
+          },
+          { passive: true },
+        );
+      }
+    </script>
   </body>
 </html>

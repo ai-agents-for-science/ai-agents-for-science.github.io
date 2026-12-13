@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import EventDetail from '../components/EventDetail.astro';
+import { getEvents, formatDate } from '../lib/events';
+
+const { upcoming, past } = await getEvents();
+const sections = [
+  { label: 'Upcoming', events: upcoming, open: true },
+  { label: 'Past events', events: past, open: false },
+].filter((s) => s.events.length > 0);
+---
+
+<Base title="Events">
+
+  {
+    sections.map((section) => (
+      <section class="event-list">
+        <h2>{section.label}</h2>
+        {section.events.map((event, i) => (
+          <details class="event" id={event.id} open={section.open && i === 0}>
+            <summary>
+              <time datetime={event.data.date.toISOString().slice(0, 10)}>
+                {formatDate(event.data.date, 'short')}
+              </time>
+              <span class="event-title">
+                {event.data.title}
+                {event.data.number && <span class="event-number">No. {event.data.number}</span>}
+              </span>
+              <span class="event-meta">
+                {event.data.start}–{event.data.end} · {event.data.venue ?? event.data.city}
+              </span>
+            </summary>
+            <EventDetail event={event} />
+          </details>
+        ))}
+      </section>
+    ))
+  }
+</Base>
