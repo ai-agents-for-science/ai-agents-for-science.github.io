@@ -185,11 +185,6 @@ h3 {
   margin-left: 0.7rem;
   white-space: nowrap;
 }
-h1 .event-number {
-  display: block;
-  font-size: 1rem;
-  margin: 0.8rem 0 0;
-}
 .event-meta {
   color: var(--muted);
   font-size: 0.95rem;
@@ -198,20 +193,10 @@ h1 .event-number {
   color: var(--accent);
 }
 
-.permalink {
-  font-size: 0.9rem;
-  margin: 0;
-  padding: 0 0 1.5rem 10rem;
-}
-
-/* ---------- event detail (front page rows and event pages) ---------- */
+/* ---------- event detail ---------- */
 
 .event-detail {
   padding: 0.2rem 0 1.6rem 10rem;
-}
-.event-page .event-detail {
-  padding-left: 0;
-  padding-top: 1.5rem;
 }
 
 .actions {
@@ -289,23 +274,15 @@ h1 .event-number {
   font-size: 0.95rem;
 }
 .demo-links {
-  display: flex;
   font-size: 0.95rem;
-  gap: 0.9rem;
   white-space: nowrap;
 }
 
 /* ---------- text pages and Markdown from event files ---------- */
 
-.page,
-.event-page {
+.page {
   padding-top: 3.5rem;
 }
-.back {
-  font-size: 0.9rem;
-  margin: 0 0 1.2rem;
-}
-
 .prose {
   max-width: 40rem;
 }
@@ -352,8 +329,7 @@ h1 .event-number {
     grid-column: 2;
     grid-row: 1;
   }
-  .event-detail,
-  .permalink {
+  .event-detail {
     padding-left: 0;
   }
   .demo {
@@ -461,12 +437,6 @@ h1 .event-number {
 [data-style='c'] .event-detail {
   padding: 1.4rem 1rem 1.4rem 11rem;
 }
-[data-style='c'] .event-page .event-detail {
-  padding: 1.5rem 0 0;
-}
-[data-style='c'] .permalink {
-  padding: 0 1rem 1.2rem 11rem;
-}
 [data-style='c'] .demos {
   border: var(--line);
 }
@@ -491,8 +461,7 @@ h1 .event-number {
   display: none;
 }
 @media (max-width: 44rem) {
-  [data-style='c'] .event-detail,
-  [data-style='c'] .permalink {
+  [data-style='c'] .event-detail {
     padding-left: 1rem;
   }
 }

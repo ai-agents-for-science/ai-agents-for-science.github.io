@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import { type Event, isUpcoming, zipUrl } from '../lib/events';
+import { type Event, isUpcoming } from '../lib/events';
 
 interface Props {
   event: Event;
@@ -48,7 +48,6 @@ const groups = [
               </span>
               <span class="demo-links">
                 {demo.repo && <a href={demo.repo}>Code &amp; data</a>}
-                {demo.repo && zipUrl(demo.repo) && <a href={zipUrl(demo.repo)}>ZIP</a>}
               </span>
             </li>
           ))}

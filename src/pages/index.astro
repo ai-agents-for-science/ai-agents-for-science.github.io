@@ -25,7 +25,7 @@ const sections = [
       <section class="event-list">
         <h2>{section.label}</h2>
         {section.events.map((event, i) => (
-          <details class="event" open={section.open && i === 0}>
+          <details class="event" id={event.id} open={section.open && i === 0}>
             <summary>
               <time datetime={event.data.date.toISOString().slice(0, 10)}>
                 {formatDate(event.data.date, 'short')}
@@ -39,9 +39,6 @@ const sections = [
               </span>
             </summary>
             <EventDetail event={event} />
-            <p class="permalink">
-              <a href={`/events/${event.id}/`}>Open this event on its own page</a>
-            </p>
           </details>
         ))}
       </section>

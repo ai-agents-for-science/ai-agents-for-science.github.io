@@ -30,9 +30,3 @@ export function formatDate(date: Date, style: 'long' | 'short' = 'long'): string
     year: 'numeric',
   }).format(date);
 }
-
-// GitHub can hand out any repository as a ZIP of its default branch.
-export function zipUrl(repo: string): string | undefined {
-  const m = repo.match(/^https:\/\/github\.com\/[^/]+\/[^/]+?(?:\.git)?\/?$/);
-  return m ? repo.replace(/(\.git)?\/?$/, '') + '/archive/HEAD.zip' : undefined;
-}

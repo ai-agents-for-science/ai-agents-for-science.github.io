@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // One Markdown file per event in src/content/events/.
-// The file name (e.g. 2026-12.md) becomes the event's address: /events/2026-12/
+// The file name (e.g. 2026-12.md) is the event's id; the front page can be linked as /#2026-12
 // A missing or misspelled field stops the build with an error message.
 
 const demo = z.object({

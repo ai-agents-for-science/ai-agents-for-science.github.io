@@ -84,7 +84,7 @@ Demos without a `repo` line are listed without a link. Events move from "Upcomin
 |---|---|
 | `src/content/events/` | One file per event. The only place you normally edit. |
 | `src/content.config.ts` | Which fields an event file may have. |
-| `src/pages/` | The pages: front page, one page per event, "For speakers". |
+| `src/pages/` | The pages: front page and "For speakers". |
 | `src/components/EventDetail.astro` | How one event is displayed. |
 | `src/styles/site.css` | All styling. |
 | `scripts/luma-text.mjs` | Prints an event's description for Luma. |
