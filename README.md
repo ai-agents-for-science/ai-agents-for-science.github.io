@@ -19,14 +19,38 @@ To click through them live, run the preview (below) and open `/styles/`.
 
 ## Preview on your own computer
 
-Needs [Node.js](https://nodejs.org) 22 or newer.
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer.
+
+**First time:** clone the repository. This downloads a copy to your computer that stays
+connected to GitHub, so you can edit it and send your changes back.
 
 ```
+git clone https://github.com/ai-agents-for-science/ai-agents-for-science.github.io
+cd ai-agents-for-science.github.io
 npm install
+```
+
+**Every time:** open a terminal in that folder and start the preview.
+
+```
+git pull
 npm run dev
 ```
 
-Then open the address it prints (usually http://localhost:4321).
+`git pull` fetches what others changed in the meantime. Then open the address the preview
+prints (usually http://localhost:4321). It updates by itself while you edit files.
+
+**Send your changes to GitHub:**
+
+```
+git add -A
+git commit -m "Say in a few words what you changed"
+git push
+```
+
+Pushing needs write access to the repository; members of the organisation have it. You do
+not need to fork: a fork is a separate copy under your own account, meant for people
+outside the organisation.
 
 ## Add or change an event
 
