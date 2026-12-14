@@ -17,8 +17,6 @@ interface Props {
 const { demos } = Astro.props;
 const month = (d: Date) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' }).format(d);
-// Where the "More to come" frame sends people: the next real event, else the Luma calendar.
-const nextLuma = (fallback: string) => demos.find((d) => d.upcoming && !d.example)?.event.data.luma ?? fallback;
 const MORE = {
   when: 'More to come',
   title: 'your demo could be next',
@@ -101,11 +99,8 @@ const MORE = {
                 research, live. The picture is an invented example. Want to demo? Answer a few more
                 questions when you register; work in progress is welcome.
               </p>
-              <p class="actions">
-                <a class="button" href={nextLuma(event.data.luma)}>
-                  Register Here
-                </a>
-                <a href="/events/">All events</a>
+              <p class="demo-dialog-event">
+                <a href="/events/">Upcoming events</a>
               </p>
             </div>
           ) : (
@@ -124,18 +119,13 @@ const MORE = {
                 <a href={`/events/#${event.id}`}>{formatDate(event.data.date)}</a>
                 {event.data.venue && `, ${event.data.venue}`}
               </p>
-              <p class="actions">
-                {demo.repo && (
+              {demo.repo && (
+                <p class="actions">
                   <a class="button" href={demo.repo}>
                     Code &amp; data
                   </a>
-                )}
-                {upcoming && (
-                  <a class={demo.repo ? '' : 'button'} href={event.data.luma}>
-                    Register Here
-                  </a>
-                )}
-              </p>
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -147,6 +137,7 @@ const MORE = {
 <script>
   const SCROLL_PER_FRAME = 0.5; // share of the window height to scroll from one demo to the next
   const PINNED = '(min-width: 50rem) and (prefers-reduced-motion: no-preference)';
+  const MOTION = matchMedia('(prefers-reduced-motion: no-preference)');
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
   // Where frame `i` goes, given its distance `d` from the front frame (0 = front, 1 = next,
@@ -299,7 +290,8 @@ const MORE = {
           goTo(i);
           return;
         }
-        gallery.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`)?.showModal();
+        const dialog = gallery.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`);
+        if (dialog) openDialog(dialog, button);
       });
     });
 
@@ -317,10 +309,69 @@ const MORE = {
       goTo(active + (e.key === 'ArrowRight' ? 1 : -1));
     });
 
-    // Close a dialog by clicking outside it.
+    // The dialog grows out of the clicked frame to the front, and shrinks back into it on close.
+    let opener: HTMLElement | null = null;
+
+    function fly(dialog: HTMLDialogElement, frame: HTMLElement, reverse: boolean) {
+      const from = frame.querySelector('.frame-art')!.getBoundingClientRect();
+      const to = dialog.querySelector('.demo-dialog-art')!.getBoundingClientRect();
+      const box = dialog.getBoundingClientRect();
+      if (!MOTION.matches || !from.width || !to.width) return Promise.resolve();
+      const origin = `${to.left - box.left}px ${to.top - box.top}px`;
+      // At the start only the picture shows, at the size and place of the frame.
+      const away = {
+        transformOrigin: origin,
+        transform:
+          `translate(${from.left - to.left}px, ${from.top - to.top}px) ` +
+          `scale(${from.width / to.width}, ${from.height / to.height})`,
+        clipPath: `inset(${to.top - box.top}px ${box.right - to.right}px ${box.bottom - to.bottom}px ${to.left - box.left}px)`,
+      };
+      const here = { transformOrigin: origin, transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' };
+      const text = dialog.querySelector('.demo-dialog-text');
+      text?.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 260,
+        delay: reverse ? 0 : 380,
+        direction: reverse ? 'reverse' : 'normal',
+        fill: 'backwards',
+      });
+      frame.style.visibility = 'hidden';
+      return dialog
+        .animate(reverse ? [here, away] : [away, here], {
+          duration: 600,
+          easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
+        })
+        .finished.then(() => frame.style.removeProperty('visibility'));
+    }
+
+    function openDialog(dialog: HTMLDialogElement, frame: HTMLElement) {
+      opener = frame;
+      dialog.showModal();
+      fly(dialog, frame, false);
+    }
+
+    async function closeDialog(dialog: HTMLDialogElement) {
+      if (dialog.dataset.closing) return;
+      dialog.dataset.closing = 'true';
+      dialog.classList.add('is-closing');
+      if (opener) await fly(dialog, opener, true);
+      dialog.close();
+      dialog.classList.remove('is-closing');
+      delete dialog.dataset.closing;
+      opener = null;
+    }
+
     for (const dialog of gallery.querySelectorAll<HTMLDialogElement>('dialog')) {
+      // Click outside the dialog, the close button or Escape.
       dialog.addEventListener('click', (e) => {
-        if (e.target === dialog) dialog.close();
+        if (e.target === dialog) closeDialog(dialog);
+      });
+      dialog.querySelector('form')!.addEventListener('submit', (e) => {
+        e.preventDefault();
+        closeDialog(dialog);
+      });
+      dialog.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        closeDialog(dialog);
       });
     }
 

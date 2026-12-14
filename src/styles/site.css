@@ -403,6 +403,25 @@ h3 {
 .gallery.is-pinned .frame-art {
   padding: 0.8rem;
 }
+
+/* Hover: the frame comes off the wall a little, rises and turns towards the visitor. */
+@media (prefers-reduced-motion: no-preference) {
+  .frame-button {
+    transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .frame-button:hover {
+    transform: translateY(-0.4rem);
+  }
+  .gallery.is-pinned .frame {
+    transform-style: preserve-3d;
+  }
+  .gallery.is-pinned .frame:nth-child(odd) .frame-button:hover {
+    transform: translateZ(3rem) translateY(-4%) rotateY(-14deg);
+  }
+  .gallery.is-pinned .frame:nth-child(even) .frame-button:hover {
+    transform: translateZ(3rem) translateY(-4%) rotateY(14deg);
+  }
+}
 .gallery.is-pinned .frame-label {
   display: none;
 }
@@ -483,6 +502,20 @@ h3 {
 }
 .demo-dialog::backdrop {
   background: rgb(20 32 60 / 0.55);
+  transition: opacity 0.45s;
+}
+.demo-dialog.is-closing::backdrop {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-dialog[open]::backdrop {
+    animation: fade-in 0.45s;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 .demo-dialog-inner {
   align-items: start;
@@ -748,7 +781,7 @@ h3 {
   align-items: center;
   cursor: pointer;
   display: flex;
-  justify-content: space-between;
+  gap: 0.7rem;
   list-style: none;
   padding: 0.3rem 0 0.6rem;
 }
