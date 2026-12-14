@@ -78,14 +78,21 @@ To link a speaker's materials, add one line to their demo:
 Demos without a `repo` line are listed without a link. Events move from "Upcoming" to
 "Past events" by themselves once their date has passed.
 
+An event file with `example: true` is invented. It does not appear on the events page; the
+front-page gallery shows its first demo last, marked "More to come", until there are more
+real demos.
+
 ## Where things are
 
 | Path | What |
 |---|---|
 | `src/content/events/` | One file per event. The only place you normally edit. |
 | `src/content.config.ts` | Which fields an event file may have. |
-| `src/pages/` | The pages: front page and "For speakers". |
+| `src/pages/` | The pages: front page (`/`), events (`/events/`) and "For speakers". |
+| `src/components/DemoGallery.astro` | The front-page gallery: one frame per demo, in a 3D tunnel. |
+| `src/components/DemoMockup.astro` | Stand-in demo pictures, until speakers send screenshots. |
 | `src/components/EventDetail.astro` | How one event is displayed. |
+| `public/logo.png` | The square logo next to the title on the front page. |
 | `src/styles/site.css` | All styling. |
 | `scripts/luma-text.mjs` | Prints an event's description for Luma. |
 | `.github/workflows/deploy.yml` | Publishes the site. Manual only until launch. |
