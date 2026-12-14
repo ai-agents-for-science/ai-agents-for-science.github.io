@@ -19,11 +19,7 @@ const groups = [
   {data.todo && <p class="todo">To do before publishing: {data.todo}</p>}
 
   {
-    upcoming ? (
-      <p class="actions">
-        <a class="button" href={data.luma}>Register Here</a>
-      </p>
-    ) : (
+    !upcoming && (
       <p class="actions">
         <a href={data.luma}>Event page on Luma</a>
       </p>

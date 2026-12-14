@@ -171,6 +171,11 @@ const MORE = {
     let queued = false;
     let drag: { x: number; scroll: number; moved: boolean } | null = null;
     let suppressClick = false;
+    let flying = -1; // frame that is flying to or from the dialog; render() leaves it alone
+    // Hover: a smoothed value from 0 to 1 per frame; 1 = fully off the wall.
+    const lift = frames.map(() => 0);
+    let hovered = -1;
+    let lifting = false;
 
     const sectionTop = () => gallery.getBoundingClientRect().top + window.scrollY;
     const position = () => clamp((window.scrollY - sectionTop()) / step, 0, last);
@@ -189,21 +194,54 @@ const MORE = {
       frames.forEach((f, j) => f.classList.toggle('is-active', j === i));
     }
 
+    // Frame `i` in the tunnel at scroll position `pos`. A hovered frame comes off its wall
+    // towards the middle and the visitor, turns towards them and shows at full strength.
+    function pose(i: number, pos: number) {
+      const vw = stage.clientWidth;
+      const p = place(i - pos, vw, i);
+      const l = lift[i];
+      const side = i % 2 === 0 ? -1 : 1;
+      return {
+        transform:
+          `translate(-50%, -50%) ` +
+          `translate3d(${p.x - side * 0.05 * vw * l}px, ${-12 * l}px, ${p.z + 90 * l}px) ` +
+          `rotateY(${p.rotate * (1 - 0.3 * l)}deg) scale(1)`,
+        opacity: p.opacity + (1 - p.opacity) * 0.85 * l,
+      };
+    }
+
     function render() {
       queued = false;
       if (!pinned.matches) return;
       const pos = position();
-      const vw = stage.clientWidth;
       frames.forEach((frame, i) => {
-        const d = i - pos;
-        const p = place(d, vw, i);
-        frame.style.transform =
-          `translate(-50%, -50%) translate3d(${p.x}px, 0, ${p.z}px) rotateY(${p.rotate}deg)`;
+        if (i === flying) return;
+        const p = pose(i, pos);
+        frame.style.transform = p.transform;
         frame.style.opacity = String(p.opacity);
         frame.style.visibility = p.opacity <= 0.01 ? 'hidden' : '';
-        frame.style.zIndex = String(1000 - Math.round(Math.abs(d) * 10));
+        frame.style.zIndex = String(1000 - Math.round(Math.abs(i - pos) * 10));
       });
       setActive(Math.round(pos));
+    }
+
+    function stepLift() {
+      let moving = false;
+      lift.forEach((v, i) => {
+        const goal = i === hovered ? 1 : 0;
+        lift[i] = Math.abs(goal - v) < 0.01 ? goal : v + (goal - v) * 0.18;
+        if (lift[i] !== goal) moving = true;
+      });
+      render();
+      lifting = moving;
+      if (moving) requestAnimationFrame(stepLift);
+    }
+    function hover(i: number) {
+      hovered = i;
+      if (!lifting && pinned.matches) {
+        lifting = true;
+        requestAnimationFrame(stepLift);
+      }
     }
     const queueRender = () => {
       if (!queued) {
@@ -279,19 +317,19 @@ const MORE = {
       { passive: false },
     );
 
-    // A click on the front frame opens it; a click on another frame brings it to the front.
+    // A click on any frame opens its dialog. Behind the dialog the tunnel moves to that frame,
+    // so closing the dialog leaves the visitor there.
     buttons.forEach((button, i) => {
+      button.addEventListener('pointerenter', () => hover(i));
+      button.addEventListener('pointerleave', () => hovered === i && hover(-1));
       button.addEventListener('click', () => {
         if (suppressClick) {
           suppressClick = false;
           return;
         }
-        if (pinned.matches && i !== active) {
-          goTo(i);
-          return;
-        }
+        if (flying >= 0) return;
         const dialog = gallery.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`);
-        if (dialog) openDialog(dialog, button);
+        if (dialog) openDialog(dialog, i);
       });
     });
 
@@ -309,55 +347,133 @@ const MORE = {
       goTo(active + (e.key === 'ArrowRight' ? 1 : -1));
     });
 
-    // The dialog grows out of the clicked frame to the front, and shrinks back into it on close.
-    let opener: HTMLElement | null = null;
+    // Opening a dialog. Full-window gallery: the frame itself flies out of the tunnel, turns to
+    // face the visitor and lands where the dialog shows its picture; then the dialog unfolds
+    // around it. Closing runs the same steps backwards. Flat row: the dialog grows out of the
+    // frame. Visitors who turn off animations get the dialog at once.
+    const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
+    let opener = -1;
 
-    function fly(dialog: HTMLDialogElement, frame: HTMLElement, reverse: boolean) {
-      const from = frame.querySelector('.frame-art')!.getBoundingClientRect();
-      const to = dialog.querySelector('.demo-dialog-art')!.getBoundingClientRect();
-      const box = dialog.getBoundingClientRect();
-      if (!MOTION.matches || !from.width || !to.width) return Promise.resolve();
-      const origin = `${to.left - box.left}px ${to.top - box.top}px`;
-      // At the start only the picture shows, at the size and place of the frame.
-      const away = {
-        transformOrigin: origin,
-        transform:
-          `translate(${from.left - to.left}px, ${from.top - to.top}px) ` +
-          `scale(${from.width / to.width}, ${from.height / to.height})`,
-        clipPath: `inset(${to.top - box.top}px ${box.right - to.right}px ${box.bottom - to.bottom}px ${to.left - box.left}px)`,
-      };
-      const here = { transformOrigin: origin, transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' };
-      const text = dialog.querySelector('.demo-dialog-text');
-      text?.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 260,
-        delay: reverse ? 0 : 380,
-        direction: reverse ? 'reverse' : 'normal',
-        fill: 'backwards',
-      });
-      frame.style.visibility = 'hidden';
-      return dialog
-        .animate(reverse ? [here, away] : [away, here], {
-          duration: 600,
-          easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
-        })
-        .finished.then(() => frame.style.removeProperty('visibility'));
+    const rect = (el: Element) => el.getBoundingClientRect();
+    // Waits for an animation; one that is cancelled (dialog closed early) counts as done.
+    const done = (a: Animation) => a.finished.then(() => undefined, () => undefined);
+    // clip-path that shows only the dialog's picture
+    function pictureOnly(dialog: HTMLDialogElement) {
+      const box = rect(dialog);
+      const to = rect(dialog.querySelector('.demo-dialog-art')!);
+      return `inset(${to.top - box.top}px ${box.right - to.right}px ${box.bottom - to.bottom}px ${to.left - box.left}px)`;
+    }
+    const WHOLE = 'inset(0px 0px 0px 0px)';
+
+    // Where the frame must be to sit exactly on the dialog's picture.
+    function landing(dialog: HTMLDialogElement, frame: HTMLElement) {
+      const to = rect(dialog.querySelector('.demo-dialog-art')!);
+      const box = rect(stage);
+      const art = frame.querySelector<HTMLElement>('.frame-art')!;
+      const s = to.width / art.offsetWidth;
+      const dx = to.left + to.width / 2 - (box.left + box.width / 2);
+      const dy = to.top + to.height / 2 - (box.top + box.height * 0.44);
+      return `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0px) rotateY(0deg) scale(${s})`;
     }
 
-    function openDialog(dialog: HTMLDialogElement, frame: HTMLElement) {
-      opener = frame;
+    // The dialog unfolds from its picture (forward) or folds back into it.
+    function unfold(dialog: HTMLDialogElement, forward: boolean) {
+      const steps = [{ clipPath: pictureOnly(dialog) }, { clipPath: WHOLE }];
+      for (const el of dialog.querySelectorAll('.demo-dialog-text, .demo-dialog-close')) {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 220,
+          delay: forward ? 140 : 0,
+          direction: forward ? 'normal' : 'reverse',
+          fill: 'both',
+        });
+      }
+      return done(
+        dialog.animate(forward ? steps : [...steps].reverse(), {
+          duration: 320,
+          easing: EASE,
+          fill: forward ? 'none' : 'forwards',
+        }),
+      );
+    }
+
+    async function openDialog(dialog: HTMLDialogElement, i: number) {
+      opener = i;
+      const frame = frames[i];
+      dialog.classList.add('is-arriving');
       dialog.showModal();
-      fly(dialog, frame, false);
+      if (!MOTION.matches) {
+        dialog.classList.remove('is-arriving');
+        return;
+      }
+      if (pinned.matches) {
+        flying = i;
+        hovered = -1;
+        frame.style.zIndex = '3000';
+        frame.style.visibility = '';
+        await done(
+          frame.animate(
+            [
+              { transform: frame.style.transform, opacity: frame.style.opacity },
+              { transform: landing(dialog, frame), opacity: 1 },
+            ],
+            { duration: 560, easing: EASE, fill: 'forwards' },
+          ),
+        );
+        dialog.classList.remove('is-arriving');
+        // Move the tunnel to this frame behind the dialog.
+        if (i !== active) window.scrollTo({ top: sectionTop() + i * step, behavior: 'instant' });
+        await unfold(dialog, true);
+      } else {
+        const from = rect(frame.querySelector('.frame-art')!);
+        const to = rect(dialog.querySelector('.demo-dialog-art')!);
+        const box = rect(dialog);
+        const origin = `${to.left - box.left}px ${to.top - box.top}px`;
+        dialog.classList.remove('is-arriving');
+        dialog.animate(
+          [
+            {
+              transformOrigin: origin,
+              transform:
+                `translate(${from.left - to.left}px, ${from.top - to.top}px) ` +
+                `scale(${from.width / to.width}, ${from.height / to.height})`,
+              clipPath: pictureOnly(dialog),
+            },
+            { transformOrigin: origin, transform: 'none', clipPath: WHOLE },
+          ],
+          { duration: 500, easing: EASE },
+        );
+      }
     }
 
     async function closeDialog(dialog: HTMLDialogElement) {
       if (dialog.dataset.closing) return;
       dialog.dataset.closing = 'true';
       dialog.classList.add('is-closing');
-      if (opener) await fly(dialog, opener, true);
+      const i = opener;
+      if (MOTION.matches && i >= 0) await unfold(dialog, false);
       dialog.close();
+      for (const a of dialog.getAnimations({ subtree: true })) a.cancel();
       dialog.classList.remove('is-closing');
       delete dialog.dataset.closing;
-      opener = null;
+      opener = -1;
+      if (i >= 0 && i === flying) {
+        // The frame flies from the dialog's place back into the tunnel.
+        const frame = frames[i];
+        const held = frame.getAnimations();
+        const back = pose(i, position());
+        const from = held[0]?.effect?.getKeyframes().at(-1);
+        const home = frame.animate(
+          [
+            { transform: String(from?.transform ?? back.transform), opacity: 1 },
+            { transform: back.transform, opacity: back.opacity },
+          ],
+          { duration: 560, easing: EASE },
+        );
+        for (const a of held) a.cancel();
+        await done(home);
+        flying = -1;
+        render();
+      }
     }
 
     for (const dialog of gallery.querySelectorAll<HTMLDialogElement>('dialog')) {

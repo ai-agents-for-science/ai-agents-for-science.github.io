@@ -260,6 +260,16 @@ h3 {
   color: var(--muted);
   font-size: 0.95rem;
 }
+.event-register {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.event-register:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
 .event > summary:hover .event-title {
   color: var(--accent);
 }
@@ -404,7 +414,7 @@ h3 {
   padding: 0.8rem;
 }
 
-/* Hover: the frame comes off the wall a little, rises and turns towards the visitor. */
+/* Hover in the flat row: the frame rises a little. */
 @media (prefers-reduced-motion: no-preference) {
   .frame-button {
     transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1);
@@ -412,14 +422,9 @@ h3 {
   .frame-button:hover {
     transform: translateY(-0.4rem);
   }
-  .gallery.is-pinned .frame {
-    transform-style: preserve-3d;
-  }
-  .gallery.is-pinned .frame:nth-child(odd) .frame-button:hover {
-    transform: translateZ(3rem) translateY(-4%) rotateY(-14deg);
-  }
-  .gallery.is-pinned .frame:nth-child(even) .frame-button:hover {
-    transform: translateZ(3rem) translateY(-4%) rotateY(14deg);
+  /* In the full-window gallery the script moves the frame itself. */
+  .gallery.is-pinned .frame-button:hover {
+    transform: none;
   }
 }
 .gallery.is-pinned .frame-label {
@@ -504,18 +509,10 @@ h3 {
   background: rgb(20 32 60 / 0.55);
   transition: opacity 0.45s;
 }
+.demo-dialog.is-arriving,
+.demo-dialog.is-arriving::backdrop,
 .demo-dialog.is-closing::backdrop {
   opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .demo-dialog[open]::backdrop {
-    animation: fade-in 0.45s;
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
 }
 .demo-dialog-inner {
   align-items: start;

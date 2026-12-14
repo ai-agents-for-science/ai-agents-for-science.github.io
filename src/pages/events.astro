@@ -5,8 +5,8 @@ import { getEvents, formatDate } from '../lib/events';
 
 const { upcoming, past } = await getEvents();
 const sections = [
-  { label: 'Upcoming', events: upcoming, open: true },
-  { label: 'Past events', events: past, open: false },
+  { label: 'Upcoming', events: upcoming, open: true, upcoming: true },
+  { label: 'Past events', events: past, open: false, upcoming: false },
 ].filter((s) => s.events.length > 0);
 ---
 
@@ -28,6 +28,14 @@ const sections = [
               </span>
               <span class="event-meta">
                 {event.data.start}–{event.data.end} · {event.data.venue ?? event.data.city}
+                {section.upcoming && (
+                  <>
+                    {' · '}
+                    <a class="event-register" href={event.data.luma}>
+                      Register →
+                    </a>
+                  </>
+                )}
               </span>
             </summary>
             <EventDetail event={event} />
