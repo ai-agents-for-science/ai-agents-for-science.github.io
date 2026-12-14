@@ -1,15 +1,10 @@
 ---
-// The front-page gallery: one frame per demo, newest event first.
+// The front-page gallery: one frame per demo, newest event first, and an invented example
+// demo last, marked "More to come".
 //
 // On wide screens the gallery fills the window and stays in place while the page scrolls:
-// scrolling down moves from one demo to the next, and after the last demo the page scrolls
-// on. The script below places the frames in one of four layouts (CSS 3D, no library):
-//   a · Wall    a long wall that runs into the distance on the right
-//   b · Stack   frames stand one behind the other
-//   c · Tunnel  frames on the left and right walls of a corridor
-//   d · Row     the front frame large on the left, the next ones smaller on the right
-// TEMPORARY: the buttons at the top of the gallery switch between the layouts so we can pick
-// one (?gallery=a … d in the address works too). Remove the other three once one is chosen.
+// scrolling down moves forward through a tunnel, with the frames on its left and right walls
+// (CSS 3D, no library). After the last frame the page scrolls on.
 //
 // Without JavaScript, on small screens and for visitors who turn off animations, the gallery
 // is a flat row that scrolls sideways. A click on a frame opens a dialog with the details.
@@ -22,15 +17,16 @@ interface Props {
 const { demos } = Astro.props;
 const month = (d: Date) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' }).format(d);
-const layouts = [
-  { id: 'a', label: 'Wall' },
-  { id: 'b', label: 'Stack' },
-  { id: 'c', label: 'Tunnel' },
-  { id: 'd', label: 'Row' },
-];
+// Where the "More to come" frame sends people: the next real event, else the Luma calendar.
+const nextLuma = (fallback: string) => demos.find((d) => d.upcoming && !d.example)?.event.data.luma ?? fallback;
+const MORE = {
+  when: 'More to come',
+  title: 'your demo could be next',
+  who: 'New demos every month. Want to show your agents?',
+};
 ---
 
-<section class="gallery" aria-label="Demos" data-layout="a">
+<section class="gallery" aria-label="Demos">
   <div class="gallery-stage">
     <svg class="gallery-tunnel" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0,0 L38,40 M100,0 L62,40 M0,100 L38,60 M100,100 L62,60" />
@@ -41,34 +37,35 @@ const layouts = [
 
     <ul class="gallery-track">
       {
-        demos.map(({ id, demo, event, upcoming }, i) => (
-          <li class="frame">
+        demos.map(({ id, demo, event, upcoming, example }, i) => (
+          <li class:list={['frame', { 'is-example': example }]}>
             <button type="button" class="frame-button" data-dialog={`demo-${id}`}>
               <span class="frame-art">
-                <DemoMockup demo={demo} variant={i} />
+                <DemoMockup demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
               </span>
-              <span class="frame-label">
-                <span class="frame-when">
-                  {upcoming ? 'Upcoming · ' : ''}
-                  {month(event.data.date)}
+              {example ? (
+                <span class="frame-label">
+                  <span class="frame-when">{MORE.when}</span>
+                  <span class="frame-field">Example</span>
+                  <span class="frame-title">{MORE.title}</span>
+                  <span class="frame-who">{MORE.who}</span>
                 </span>
-                <span class="frame-field">{demo.field}</span>
-                <span class="frame-title">{demo.title ?? 'Title to be announced'}</span>
-                <span class="frame-who">{demo.speakers}</span>
-              </span>
+              ) : (
+                <span class="frame-label">
+                  <span class="frame-when">
+                    {upcoming ? 'Upcoming · ' : ''}
+                    {month(event.data.date)}
+                  </span>
+                  <span class="frame-field">{demo.field}</span>
+                  <span class="frame-title">{demo.title ?? 'Title to be announced'}</span>
+                  <span class="frame-who">{demo.speakers}</span>
+                </span>
+              )}
             </button>
           </li>
         ))
       }
     </ul>
-
-    <nav class="gallery-layouts" aria-label="Gallery layout (temporary)">
-      {layouts.map((l) => (
-        <button type="button" data-layout={l.id}>
-          {l.id.toUpperCase()} · {l.label}
-        </button>
-      ))}
-    </nav>
 
     <div class="gallery-caption" aria-live="polite">
       <p class="gallery-caption-when"></p>
@@ -84,43 +81,63 @@ const layouts = [
   </div>
 
   {
-    demos.map(({ id, demo, event, upcoming }, i) => (
+    demos.map(({ id, demo, event, upcoming, example }, i) => (
       <dialog class="demo-dialog" id={`demo-${id}`} aria-labelledby={`demo-${id}-title`}>
         <div class="demo-dialog-inner">
           <form method="dialog">
             <button class="demo-dialog-close" aria-label="Close">×</button>
           </form>
           <div class="demo-dialog-art">
-            <DemoMockup demo={demo} variant={i} />
+            <DemoMockup demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
           </div>
-          <div class="demo-dialog-text">
-            <p class="demo-field">{demo.field}</p>
-            <h2 id={`demo-${id}-title`} class="demo-title">
-              {demo.title ?? 'Title to be announced'}
-            </h2>
-            <p class="demo-who">
-              {demo.speakers}
-              {demo.affiliation && `, ${demo.affiliation}`}
-              {demo.note && ` (${demo.note})`}
-            </p>
-            <p class="demo-dialog-event">
-              {upcoming ? 'Live on ' : 'Shown on '}
-              <a href={`/events/#${event.id}`}>{formatDate(event.data.date)}</a>
-              {event.data.venue && `, ${event.data.venue}`}
-            </p>
-            <p class="actions">
-              {demo.repo && (
-                <a class="button" href={demo.repo}>
-                  Code &amp; data
-                </a>
-              )}
-              {upcoming && (
-                <a class={demo.repo ? '' : 'button'} href={event.data.luma}>
+          {example ? (
+            <div class="demo-dialog-text">
+              <p class="demo-field">{MORE.when}</p>
+              <h2 id={`demo-${id}-title`} class="demo-title">
+                {MORE.title}
+              </h2>
+              <p class="demo-who">
+                Every month, researchers from a different mix of sciences show AI agents doing their
+                research, live. The picture is an invented example. Want to demo? Answer a few more
+                questions when you register; work in progress is welcome.
+              </p>
+              <p class="actions">
+                <a class="button" href={nextLuma(event.data.luma)}>
                   Register on Luma
                 </a>
-              )}
-            </p>
-          </div>
+                <a href="/events/">All events</a>
+              </p>
+            </div>
+          ) : (
+            <div class="demo-dialog-text">
+              <p class="demo-field">{demo.field}</p>
+              <h2 id={`demo-${id}-title`} class="demo-title">
+                {demo.title ?? 'Title to be announced'}
+              </h2>
+              <p class="demo-who">
+                {demo.speakers}
+                {demo.affiliation && `, ${demo.affiliation}`}
+                {demo.note && ` (${demo.note})`}
+              </p>
+              <p class="demo-dialog-event">
+                {upcoming ? 'Live on ' : 'Shown on '}
+                <a href={`/events/#${event.id}`}>{formatDate(event.data.date)}</a>
+                {event.data.venue && `, ${event.data.venue}`}
+              </p>
+              <p class="actions">
+                {demo.repo && (
+                  <a class="button" href={demo.repo}>
+                    Code &amp; data
+                  </a>
+                )}
+                {upcoming && (
+                  <a class={demo.repo ? '' : 'button'} href={event.data.luma}>
+                    Register on Luma
+                  </a>
+                )}
+              </p>
+            </div>
+          )}
         </div>
       </dialog>
     ))
@@ -128,71 +145,22 @@ const layouts = [
 </section>
 
 <script>
-  type Layout = 'a' | 'b' | 'c' | 'd';
-  interface Place {
-    x: number; // px from the centre of the stage
-    y?: number;
-    z?: number;
-    rotate?: number; // around the vertical axis, degrees
-    scale?: number;
-    opacity: number;
-  }
-
-  const LAYOUTS: Layout[] = ['a', 'b', 'c', 'd'];
   const SCROLL_PER_FRAME = 0.5; // share of the window height to scroll from one demo to the next
   const PINNED = '(min-width: 50rem) and (prefers-reduced-motion: no-preference)';
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-  // Where a frame goes, given its distance `d` from the front frame (0 = front, 1 = next,
-  // -1 = previous; fractions while scrolling), the frame width `w`, the stage width `vw` and
-  // the frame's number `i`.
-  const place: Record<Layout, (d: number, w: number, vw: number, i: number) => Place> = {
-    // Wall: runs from the left into the distance on the right, 32° from the window.
-    a: (d, w, vw) => {
-      const angle = (32 * Math.PI) / 180;
-      const s = d * w * 1.12;
-      return {
-        x: -0.2 * vw + s * Math.cos(angle),
-        z: -s * Math.sin(angle),
-        rotate: 32,
-        opacity: d < 0 ? clamp(1 + d * 1.6, 0, 1) : clamp(1 - (d - 9) / 2, 0, 1),
-      };
-    },
-    // Stack: each next frame stands further back and a little to the right.
-    b: (d, _w, vw) =>
-      d >= 0
-        ? { x: -0.12 * vw + d * 0.07 * vw, z: -d * 240, rotate: -10, opacity: clamp(1 - (d - 4) / 2, 0, 1) }
-        : { x: -0.12 * vw + d * 0.7 * vw, z: -d * 160, rotate: -10, opacity: clamp(1 + d * 1.4, 0, 1) },
-    // Tunnel: frames take turns on the left and right wall, turned 70° towards the middle;
-    // scrolling moves forward.
-    c: (d, _w, vw, i) => {
-      const side = i % 2 === 0 ? -1 : 1;
-      return {
-        x: side * 0.3 * vw,
-        z: -d * 520 - 150,
-        rotate: side * -70,
-        opacity: d < 0 ? clamp(1 + (d + 0.2) * 2.2, 0, 1) : clamp(1 - (d - 7) / 2, 0, 1),
-      };
-    },
-    // Row: the front frame large on the left; the next frames at half size to its right.
-    d: (d, w, vw) => {
-      const gap = 0.025 * vw;
-      const left = -0.5 * vw + 0.06 * vw;
-      let edge: number;
-      let scale: number;
-      if (d < 0) {
-        edge = left + d * (w + gap);
-        scale = 1;
-      } else if (d < 1) {
-        edge = left + d * (w + gap);
-        scale = 1 - 0.5 * d;
-      } else {
-        edge = left + w + gap + (d - 1) * (w * 0.5 + gap);
-        scale = 0.5;
-      }
-      return { x: edge + (w * scale) / 2, scale, opacity: d < 0 ? clamp(1 + d * 1.2, 0, 1) : 1 };
-    },
-  };
+  // Where frame `i` goes, given its distance `d` from the front frame (0 = front, 1 = next,
+  // -1 = previous; fractions while scrolling) and the stage width `vw`. Frames take turns on
+  // the left and right wall, turned 70° towards the middle; scrolling moves forward.
+  function place(d: number, vw: number, i: number) {
+    const side = i % 2 === 0 ? -1 : 1;
+    return {
+      x: side * 0.3 * vw,
+      z: -d * 520 - 150,
+      rotate: side * -70,
+      opacity: d < 0 ? clamp(1 + (d + 0.2) * 2.2, 0, 1) : clamp(1 - (d - 7) / 2, 0, 1),
+    };
+  }
 
   for (const gallery of document.querySelectorAll<HTMLElement>('.gallery')) {
     const stage = gallery.querySelector<HTMLElement>('.gallery-stage')!;
@@ -207,22 +175,11 @@ const layouts = [
     const last = frames.length - 1;
     const pinned = matchMedia(PINNED);
 
-    let layout: Layout = 'a';
     let step = 1; // scroll distance from one demo to the next, px
     let active = -1;
     let queued = false;
     let drag: { x: number; scroll: number; moved: boolean } | null = null;
     let suppressClick = false;
-
-    // TEMPORARY layout choice, kept for the browser tab like the design drafts.
-    try {
-      const asked = new URLSearchParams(location.search).get('gallery');
-      if (asked) sessionStorage.setItem('gallery', asked);
-      const saved = asked ?? sessionStorage.getItem('gallery');
-      if (LAYOUTS.includes(saved as Layout)) layout = saved as Layout;
-    } catch {
-      // storage blocked: keep layout a
-    }
 
     const sectionTop = () => gallery.getBoundingClientRect().top + window.scrollY;
     const position = () => clamp((window.scrollY - sectionTop()) / step, 0, last);
@@ -231,10 +188,10 @@ const layouts = [
       if (i === active) return;
       active = i;
       const label = buttons[i].querySelector('.frame-label')!;
-      caption.when.textContent = [
-        label.querySelector('.frame-field')!.textContent,
-        label.querySelector('.frame-when')!.textContent,
-      ].join(' · ');
+      const when = label.querySelector('.frame-when')!.textContent;
+      caption.when.textContent = frames[i].classList.contains('is-example')
+        ? when
+        : `${label.querySelector('.frame-field')!.textContent} · ${when}`;
       caption.title.textContent = label.querySelector('.frame-title')!.textContent;
       caption.who.textContent = label.querySelector('.frame-who')!.textContent;
       count.textContent = `${i + 1} / ${frames.length}`;
@@ -246,13 +203,11 @@ const layouts = [
       if (!pinned.matches) return;
       const pos = position();
       const vw = stage.clientWidth;
-      const w = frames[0].offsetWidth;
       frames.forEach((frame, i) => {
         const d = i - pos;
-        const p = place[layout](d, w, vw, i);
+        const p = place(d, vw, i);
         frame.style.transform =
-          `translate(-50%, -50%) translate3d(${p.x}px, ${p.y ?? 0}px, ${p.z ?? 0}px) ` +
-          `rotateY(${p.rotate ?? 0}deg) scale(${p.scale ?? 1})`;
+          `translate(-50%, -50%) translate3d(${p.x}px, 0, ${p.z}px) rotateY(${p.rotate}deg)`;
         frame.style.opacity = String(p.opacity);
         frame.style.visibility = p.opacity <= 0.01 ? 'hidden' : '';
         frame.style.zIndex = String(1000 - Math.round(Math.abs(d) * 10));
@@ -265,20 +220,6 @@ const layouts = [
         requestAnimationFrame(render);
       }
     };
-
-    function setLayout(next: Layout) {
-      layout = next;
-      gallery.dataset.layout = next;
-      for (const b of gallery.querySelectorAll<HTMLButtonElement>('.gallery-layouts button')) {
-        b.setAttribute('aria-pressed', String(b.dataset.layout === next));
-      }
-      try {
-        sessionStorage.setItem('gallery', next);
-      } catch {
-        // storage blocked: the choice lasts until the page reloads
-      }
-      queueRender();
-    }
 
     function setMode() {
       gallery.classList.toggle('is-pinned', pinned.matches);
@@ -322,7 +263,7 @@ const layouts = [
 
     // Dragging sideways and sideways trackpad scrolling move through the demos too.
     stage.addEventListener('pointerdown', (e) => {
-      if (!pinned.matches || e.button !== 0 || (e.target as HTMLElement).closest('nav, .gallery-controls')) return;
+      if (!pinned.matches || e.button !== 0 || (e.target as HTMLElement).closest('.gallery-controls')) return;
       drag = { x: e.clientX, scroll: window.scrollY, moved: false };
     });
     window.addEventListener('pointermove', (e) => {
@@ -365,9 +306,6 @@ const layouts = [
     for (const b of gallery.querySelectorAll<HTMLButtonElement>('.gallery-step')) {
       b.addEventListener('click', () => goTo(active + Number(b.dataset.step)));
     }
-    for (const b of gallery.querySelectorAll<HTMLButtonElement>('.gallery-layouts button')) {
-      b.addEventListener('click', () => setLayout(b.dataset.layout as Layout));
-    }
 
     // Arrow keys while the gallery fills the window.
     document.addEventListener('keydown', (e) => {
@@ -386,7 +324,6 @@ const layouts = [
       });
     }
 
-    setLayout(layout);
     setMode();
   }
 </script>

@@ -29,6 +29,9 @@ const events = defineCollection({
     luma: z.url(),
     demos: z.array(demo).default([]),
     todo: z.string().optional(), // shown as a visible warning on the site until removed
+    // Invented event: not on the events page. The front-page gallery shows its first demo
+    // last, marked "More to come", to fill the room until there are more real demos.
+    example: z.boolean().default(false),
   }),
 });
 

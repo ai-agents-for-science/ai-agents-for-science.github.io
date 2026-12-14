@@ -355,9 +355,8 @@ h3 {
 }
 
 
-/* Caption, layout buttons and tunnel lines only show in the full-window gallery. */
+/* Caption and tunnel lines only show in the full-window gallery. */
 .gallery-caption,
-.gallery-layouts,
 .gallery-tunnel {
   display: none;
 }
@@ -399,21 +398,11 @@ h3 {
   box-shadow: 0 1rem 1.4rem -1rem rgb(20 32 60 / 0.35);
 }
 
-/* Frame width per layout (TEMPORARY: keep the chosen one). */
-.gallery[data-layout='a'] {
-  --frame-w: min(34vw, 76vh);
-}
-.gallery[data-layout='b'] {
-  --frame-w: min(40vw, 80vh);
-}
-.gallery[data-layout='c'] {
+.gallery {
   --frame-w: min(26vw, 52vh);
 }
-.gallery[data-layout='d'] {
-  --frame-w: min(40vw, 74vh);
-}
 
-.gallery.is-pinned[data-layout='c'] .gallery-tunnel {
+.gallery.is-pinned .gallery-tunnel {
   display: block;
   height: 100%;
   inset: 0;
@@ -467,30 +456,6 @@ h3 {
   position: absolute;
   right: var(--gutter);
   z-index: 2000;
-}
-
-.gallery.is-pinned .gallery-layouts {
-  display: flex;
-  gap: 0.4rem;
-  left: 50%;
-  position: absolute;
-  top: 1.2rem;
-  transform: translateX(-50%);
-  z-index: 2000;
-}
-.gallery-layouts button {
-  background: var(--bg);
-  border: 1px solid var(--ink);
-  color: var(--ink);
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.8rem;
-}
-.gallery-layouts button[aria-pressed='true'],
-.gallery-layouts button:hover {
-  background: var(--ink);
-  color: var(--bg);
 }
 
 

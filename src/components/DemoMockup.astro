@@ -7,8 +7,9 @@ import type { Demo } from '../lib/events';
 interface Props {
   demo: Demo;
   variant: number;
+  stamp?: string;
 }
-const { demo, variant } = Astro.props;
+const { demo, variant, stamp = 'Mockup' } = Astro.props;
 const kinds = ['terminal', 'notebook', 'trace', 'graph'] as const;
 const kind = kinds[variant % kinds.length];
 const title = demo.title ?? 'title to be announced';
@@ -87,5 +88,5 @@ const lines = [72, 54, 88, 40, 66, 80, 48].map((w) => ((w + variant * 17) % 60) 
       </div>
     )
   }
-  <span class="mockup-stamp">Mockup</span>
+  <span class="mockup-stamp">{stamp}</span>
 </div>
