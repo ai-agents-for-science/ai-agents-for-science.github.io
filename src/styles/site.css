@@ -123,6 +123,7 @@ h3 {
   text-decoration: none;
 }
 .site-head nav {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   font-size: 1.05rem;
@@ -133,6 +134,16 @@ h3 {
 }
 .site-head nav a:hover {
   text-decoration: underline;
+}
+.site-head .nav-icon {
+  display: inline-flex;
+}
+.site-head .nav-icon svg {
+  height: 1.35em;
+  width: 1.35em;
+}
+.site-head .nav-icon:hover {
+  color: var(--accent);
 }
 
 .site-foot {
@@ -193,7 +204,8 @@ h3 {
 }
 
 .event-list {
-  margin-top: 3.5rem;
+  margin: 3.5rem auto 0;
+  max-width: 60rem;
 }
 .event-list > h2 {
   padding-bottom: 0.8rem;
