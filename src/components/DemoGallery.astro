@@ -365,16 +365,31 @@ const MORE = {
     }
     const WHOLE = 'inset(0px 0px 0px 0px)';
 
-    // Where the frame must be to sit exactly on the dialog's picture.
+    // Where the frame must be to sit exactly on the dialog's picture: its place and size, and
+    // the padding its picture needs so that, once scaled, the screenshot inside matches the
+    // dialog's. (Only the padding changes: browsers round border widths to whole pixels.)
     function landing(dialog: HTMLDialogElement, frame: HTMLElement) {
-      const to = rect(dialog.querySelector('.demo-dialog-art')!);
+      const target = dialog.querySelector<HTMLElement>('.demo-dialog-art')!;
+      const to = rect(target);
       const box = rect(stage);
-      const art = frame.querySelector<HTMLElement>('.frame-art')!;
-      const s = to.width / art.offsetWidth;
+      // exact layout width (offsetWidth is rounded), not changed by the frame's 3D turn
+      const s = to.width / parseFloat(getComputedStyle(frame.querySelector('.frame-art')!).width);
       const dx = to.left + to.width / 2 - (box.left + box.width / 2);
       const dy = to.top + to.height / 2 - (box.top + box.height * 0.44);
-      return `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0px) rotateY(0deg) scale(${s})`;
+      const look = getComputedStyle(target);
+      const border = parseFloat(getComputedStyle(frame.querySelector('.frame-art')!).borderTopWidth);
+      const inset = parseFloat(look.paddingTop) + parseFloat(look.borderTopWidth); // dialog, px
+      return {
+        transform: `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0px) rotateY(0deg) scale(${s})`,
+        art: { padding: `${inset / s - border}px` },
+      };
     }
+    // The frame's own picture padding, as it is in the tunnel.
+    function artAtHome(frame: HTMLElement) {
+      const look = getComputedStyle(frame.querySelector('.frame-art')!);
+      return { padding: look.paddingTop };
+    }
+    let held: Animation[] = []; // keeps the flown frame on the dialog's picture while it is open
 
     // The dialog unfolds from its picture (forward) or folds back into it.
     function unfold(dialog: HTMLDialogElement, forward: boolean) {
@@ -407,18 +422,25 @@ const MORE = {
       }
       if (pinned.matches) {
         flying = i;
+        // The frame flies back to its plain place on the wall, not to its hover place.
         hovered = -1;
+        lift[i] = 0;
         frame.style.zIndex = '3000';
         frame.style.visibility = '';
-        await done(
+        const art = frame.querySelector<HTMLElement>('.frame-art')!;
+        const land = landing(dialog, frame);
+        const timing = { duration: 560, easing: EASE, fill: 'forwards' } as const;
+        held = [
           frame.animate(
             [
               { transform: frame.style.transform, opacity: frame.style.opacity },
-              { transform: landing(dialog, frame), opacity: 1 },
+              { transform: land.transform, opacity: 1 },
             ],
-            { duration: 560, easing: EASE, fill: 'forwards' },
+            timing,
           ),
-        );
+          art.animate([artAtHome(frame), land.art], timing),
+        ];
+        await done(held[0]);
         dialog.classList.remove('is-arriving');
         // Move the tunnel to this frame behind the dialog.
         if (i !== active) window.scrollTo({ top: sectionTop() + i * step, behavior: 'instant' });
@@ -459,17 +481,23 @@ const MORE = {
       if (i >= 0 && i === flying) {
         // The frame flies from the dialog's place back into the tunnel.
         const frame = frames[i];
-        const held = frame.getAnimations();
+        const art = frame.querySelector<HTMLElement>('.frame-art')!;
         const back = pose(i, position());
-        const from = held[0]?.effect?.getKeyframes().at(-1);
+        const [flown, artFlown] = held.map((a) => a.effect!.getKeyframes().at(-1)!);
+        const timing = { duration: 560, easing: EASE };
         const home = frame.animate(
           [
-            { transform: String(from?.transform ?? back.transform), opacity: 1 },
+            { transform: String(flown.transform), opacity: 1 },
             { transform: back.transform, opacity: back.opacity },
           ],
-          { duration: 560, easing: EASE },
+          timing,
         );
         for (const a of held) a.cancel();
+        art.animate(
+          [{ padding: String(artFlown.padding) }, artAtHome(frame)],
+          timing,
+        );
+        held = [];
         await done(home);
         flying = -1;
         render();

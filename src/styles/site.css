@@ -261,16 +261,16 @@ h3 {
   font-size: 0.95rem;
 }
 .event-register {
-  color: var(--ink);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 .event-register:hover {
-  color: var(--accent);
   text-decoration: underline;
 }
-.event > summary:hover .event-title {
+/* Not while the pointer is on the Register link. */
+.event > summary:hover:not(:has(.event-register:hover)) .event-title {
   color: var(--accent);
 }
 
