@@ -13,6 +13,11 @@ const demo = z.object({
   title: z.string().optional(), // leave out while "to be announced"
   kind: z.enum(['stage', 'table']).default('stage'),
   repo: z.url().optional(), // link to code and data; leave out if none
+  // Screenshot for the gallery, 4:3, in public/demos/, e.g. "/demos/2026-11-zerweck/preview.jpg".
+  // Without it the gallery draws a mockup.
+  image: z.string().startsWith('/demos/').optional(),
+  // The demo itself, to click through: a page in public/demos/ or a full URL.
+  page: z.string().optional(),
   note: z.string().optional(),
 });
 

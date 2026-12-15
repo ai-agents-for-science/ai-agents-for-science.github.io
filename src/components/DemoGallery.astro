@@ -8,7 +8,7 @@
 //
 // Without JavaScript, on small screens and for visitors who turn off animations, the gallery
 // is a flat row that scrolls sideways. A click on a frame opens a dialog with the details.
-import DemoMockup from './DemoMockup.astro';
+import DemoPicture from './DemoPicture.astro';
 import { type GalleryDemo, formatDate } from '../lib/events';
 
 interface Props {
@@ -39,7 +39,7 @@ const MORE = {
           <li class:list={['frame', { 'is-example': example }]}>
             <button type="button" class="frame-button" data-dialog={`demo-${id}`}>
               <span class="frame-art">
-                <DemoMockup demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
+                <DemoPicture demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
               </span>
               {example ? (
                 <span class="frame-label">
@@ -86,7 +86,7 @@ const MORE = {
             <button class="demo-dialog-close" aria-label="Close">×</button>
           </form>
           <div class="demo-dialog-art">
-            <DemoMockup demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
+            <DemoPicture demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
           </div>
           {example ? (
             <div class="demo-dialog-text">
@@ -119,11 +119,18 @@ const MORE = {
                 <a href={`/events/#${event.id}`}>{formatDate(event.data.date)}</a>
                 {event.data.venue && `, ${event.data.venue}`}
               </p>
-              {demo.repo && (
+              {(demo.page || demo.repo) && (
                 <p class="actions">
-                  <a class="button" href={demo.repo}>
-                    Code &amp; data
-                  </a>
+                  {demo.page && (
+                    <a class="button" href={demo.page} target="_blank" rel="noopener">
+                      Open the demo ↗
+                    </a>
+                  )}
+                  {demo.repo && (
+                    <a class="button" href={demo.repo}>
+                      Code &amp; data
+                    </a>
+                  )}
                 </p>
               )}
             </div>

@@ -564,6 +564,17 @@ h3 {
   margin-top: 1.4rem;
 }
 
+/* A speaker's screenshot, cut to the mockup's 4:3 */
+.demo-shot {
+  aspect-ratio: 4 / 3;
+  border: 1px solid #d9dce4;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  object-position: top;
+  width: 100%;
+}
+
 /* Mockup screens (TEMPORARY, until speakers send screenshots) */
 .mockup {
   aspect-ratio: 4 / 3;
