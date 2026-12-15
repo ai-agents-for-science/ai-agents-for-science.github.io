@@ -543,7 +543,14 @@ h3 {
 .demo-dialog-art {
   background: #fff;
   border: 2px solid var(--ink);
+  display: block;
   padding: 0.6rem;
+}
+/* The picture is a link when the demo has a page; only the colour changes, so the flight
+   from the frame still lands on the same box. */
+a.demo-dialog-art:hover,
+a.demo-dialog-art:focus-visible {
+  border-color: var(--accent);
 }
 .demo-dialog-text p {
   margin: 0 0 0.8rem;

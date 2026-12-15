@@ -85,9 +85,21 @@ const MORE = {
           <form method="dialog">
             <button class="demo-dialog-close" aria-label="Close">×</button>
           </form>
-          <div class="demo-dialog-art">
-            <DemoPicture demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
-          </div>
+          {!example && demo.page ? (
+            <a
+              class="demo-dialog-art"
+              href={demo.page}
+              target="_blank"
+              rel="noopener"
+              aria-label="Open the demo"
+            >
+              <DemoPicture demo={demo} variant={i} />
+            </a>
+          ) : (
+            <div class="demo-dialog-art">
+              <DemoPicture demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
+            </div>
+          )}
           {example ? (
             <div class="demo-dialog-text">
               <p class="demo-field">{MORE.when}</p>
