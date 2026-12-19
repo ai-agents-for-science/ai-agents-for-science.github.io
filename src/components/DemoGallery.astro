@@ -1,0 +1,543 @@
+---
+// The front-page gallery: one frame per demo, newest event first, and an invented example
+// demo last, marked "More to come".
+//
+// On wide screens the gallery fills the window and stays in place while the page scrolls:
+// scrolling down moves forward through a tunnel, with the frames on its left and right walls
+// (CSS 3D, no library). After the last frame the page scrolls on.
+//
+// Without JavaScript, on small screens and for visitors who turn off animations, the gallery
+// is a flat row that scrolls sideways. A click on a frame opens a dialog with the details.
+import DemoPicture from './DemoPicture.astro';
+import { type GalleryDemo, formatDate } from '../lib/events';
+
+interface Props {
+  demos: GalleryDemo[];
+}
+const { demos } = Astro.props;
+const month = (d: Date) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' }).format(d);
+const MORE = {
+  when: 'More to come',
+  title: 'your demo could be next',
+  who: 'New demos every month. Want to show your agents?',
+};
+---
+
+<section class="gallery" aria-label="Demos">
+  <div class="gallery-stage">
+    <svg class="gallery-tunnel" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,0 L38,40 M100,0 L62,40 M0,100 L38,60 M100,100 L62,60" />
+      <rect x="38" y="40" width="24" height="20" />
+      <rect x="25" y="26" width="50" height="48" />
+      <rect x="12" y="13" width="76" height="74" />
+    </svg>
+
+    <ul class="gallery-track">
+      {
+        demos.map(({ id, demo, event, upcoming, example }, i) => (
+          <li class:list={['frame', { 'is-example': example }]}>
+            <button type="button" class="frame-button" data-dialog={`demo-${id}`}>
+              <span class="frame-art">
+                <DemoPicture demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
+              </span>
+              {example ? (
+                <span class="frame-label">
+                  <span class="frame-when">{MORE.when}</span>
+                  <span class="frame-field">Example</span>
+                  <span class="frame-title">{MORE.title}</span>
+                  <span class="frame-who">{MORE.who}</span>
+                </span>
+              ) : (
+                <span class="frame-label">
+                  <span class="frame-when">
+                    {upcoming ? 'Upcoming · ' : ''}
+                    {month(event.data.date)}
+                  </span>
+                  <span class="frame-field">{demo.field}</span>
+                  <span class="frame-title">{demo.title ?? 'Title to be announced'}</span>
+                  <span class="frame-who">{demo.speakers}</span>
+                </span>
+              )}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="gallery-caption" aria-live="polite">
+      <p class="gallery-caption-when"></p>
+      <p class="gallery-caption-title"></p>
+      <p class="gallery-caption-who"></p>
+    </div>
+
+    <div class="gallery-controls">
+      <button type="button" class="gallery-step" data-step="-1" aria-label="Previous demo">←</button>
+      <p class="gallery-count"></p>
+      <button type="button" class="gallery-step" data-step="1" aria-label="Next demo">→</button>
+    </div>
+  </div>
+
+  {
+    demos.map(({ id, demo, event, upcoming, example }, i) => (
+      <dialog class="demo-dialog" id={`demo-${id}`} aria-labelledby={`demo-${id}-title`}>
+        <div class="demo-dialog-inner">
+          <form method="dialog">
+            <button class="demo-dialog-close" aria-label="Close">×</button>
+          </form>
+          {!example && demo.page ? (
+            <a
+              class="demo-dialog-art"
+              href={demo.page}
+              target="_blank"
+              rel="noopener"
+              aria-label="Open the demo"
+            >
+              <DemoPicture demo={demo} variant={i} />
+            </a>
+          ) : (
+            <div class="demo-dialog-art">
+              <DemoPicture demo={demo} variant={i} stamp={example ? MORE.when : undefined} />
+            </div>
+          )}
+          {example ? (
+            <div class="demo-dialog-text">
+              <p class="demo-field">{MORE.when}</p>
+              <h2 id={`demo-${id}-title`} class="demo-title">
+                {MORE.title}
+              </h2>
+              <p class="demo-who">
+                Every month, researchers from a different mix of sciences show AI agents doing their
+                research, live. Want to demo? Answer a few more questions when you register; work
+                in progress is welcome.
+              </p>
+              <p class="demo-dialog-event">
+                <a href="/events/">Upcoming events</a>
+              </p>
+            </div>
+          ) : (
+            <div class="demo-dialog-text">
+              <p class="demo-field">{demo.field}</p>
+              <h2 id={`demo-${id}-title`} class="demo-title">
+                {demo.title ?? 'Title to be announced'}
+              </h2>
+              <p class="demo-who">
+                {demo.speakers}
+                {demo.affiliation && `, ${demo.affiliation}`}
+                {demo.note && ` (${demo.note})`}
+              </p>
+              <p class="demo-dialog-event">
+                {upcoming ? 'Live on ' : 'Shown on '}
+                <a href={`/events/#${event.id}`}>{formatDate(event.data.date)}</a>
+                {event.data.venue && `, ${event.data.venue}`}
+              </p>
+              {(demo.page || demo.repo) && (
+                <p class="actions">
+                  {demo.page && (
+                    <a class="button" href={demo.page} target="_blank" rel="noopener">
+                      Open the demo ↗
+                    </a>
+                  )}
+                  {demo.repo && (
+                    <a class="button" href={demo.repo}>
+                      Code &amp; data
+                    </a>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </dialog>
+    ))
+  }
+</section>
+
+<script>
+  const SCROLL_PER_FRAME = 0.5; // share of the window height to scroll from one demo to the next
+  const PINNED = '(min-width: 50rem) and (prefers-reduced-motion: no-preference)';
+  const MOTION = matchMedia('(prefers-reduced-motion: no-preference)');
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+  // Where frame `i` goes, given its distance `d` from the front frame (0 = front, 1 = next,
+  // -1 = previous; fractions while scrolling) and the stage width `vw`. Frames take turns on
+  // the left and right wall, turned 70° towards the middle; scrolling moves forward.
+  function place(d: number, vw: number, i: number) {
+    const side = i % 2 === 0 ? -1 : 1;
+    return {
+      x: side * 0.3 * vw,
+      z: -d * 520 - 150,
+      rotate: side * -70,
+      opacity: d < 0 ? clamp(1 + (d + 0.2) * 2.2, 0, 1) : clamp(1 - (d - 7) / 2, 0, 1),
+    };
+  }
+
+  for (const gallery of document.querySelectorAll<HTMLElement>('.gallery')) {
+    const stage = gallery.querySelector<HTMLElement>('.gallery-stage')!;
+    const frames = [...gallery.querySelectorAll<HTMLElement>('.frame')];
+    const buttons = frames.map((f) => f.querySelector<HTMLButtonElement>('.frame-button')!);
+    const count = gallery.querySelector<HTMLElement>('.gallery-count')!;
+    const caption = {
+      when: gallery.querySelector<HTMLElement>('.gallery-caption-when')!,
+      title: gallery.querySelector<HTMLElement>('.gallery-caption-title')!,
+      who: gallery.querySelector<HTMLElement>('.gallery-caption-who')!,
+    };
+    const last = frames.length - 1;
+    const pinned = matchMedia(PINNED);
+
+    let step = 1; // scroll distance from one demo to the next, px
+    let active = -1;
+    let queued = false;
+    let drag: { x: number; scroll: number; moved: boolean } | null = null;
+    let suppressClick = false;
+    let flying = -1; // frame that is flying to or from the dialog; render() leaves it alone
+    // Hover: a smoothed value from 0 to 1 per frame; 1 = fully off the wall.
+    const lift = frames.map(() => 0);
+    let hovered = -1;
+    let lifting = false;
+
+    const sectionTop = () => gallery.getBoundingClientRect().top + window.scrollY;
+    const position = () => clamp((window.scrollY - sectionTop()) / step, 0, last);
+
+    function setActive(i: number) {
+      if (i === active) return;
+      active = i;
+      const label = buttons[i].querySelector('.frame-label')!;
+      const when = label.querySelector('.frame-when')!.textContent;
+      caption.when.textContent = frames[i].classList.contains('is-example')
+        ? when
+        : `${label.querySelector('.frame-field')!.textContent} · ${when}`;
+      caption.title.textContent = label.querySelector('.frame-title')!.textContent;
+      caption.who.textContent = label.querySelector('.frame-who')!.textContent;
+      count.textContent = `${i + 1} / ${frames.length}`;
+      frames.forEach((f, j) => f.classList.toggle('is-active', j === i));
+    }
+
+    // Frame `i` in the tunnel at scroll position `pos`. A hovered frame comes off its wall
+    // towards the middle and the visitor, turns towards them and shows at full strength.
+    function pose(i: number, pos: number) {
+      const vw = stage.clientWidth;
+      const p = place(i - pos, vw, i);
+      const l = lift[i];
+      const side = i % 2 === 0 ? -1 : 1;
+      return {
+        transform:
+          `translate(-50%, -50%) ` +
+          `translate3d(${p.x - side * 0.05 * vw * l}px, ${-12 * l}px, ${p.z + 90 * l}px) ` +
+          `rotateY(${p.rotate * (1 - 0.3 * l)}deg) scale(1)`,
+        opacity: p.opacity + (1 - p.opacity) * 0.85 * l,
+      };
+    }
+
+    function render() {
+      queued = false;
+      if (!pinned.matches) return;
+      const pos = position();
+      frames.forEach((frame, i) => {
+        if (i === flying) return;
+        const p = pose(i, pos);
+        frame.style.transform = p.transform;
+        frame.style.opacity = String(p.opacity);
+        frame.style.visibility = p.opacity <= 0.01 ? 'hidden' : '';
+        frame.style.zIndex = String(1000 - Math.round(Math.abs(i - pos) * 10));
+      });
+      setActive(Math.round(pos));
+    }
+
+    function stepLift() {
+      let moving = false;
+      lift.forEach((v, i) => {
+        const goal = i === hovered ? 1 : 0;
+        lift[i] = Math.abs(goal - v) < 0.01 ? goal : v + (goal - v) * 0.18;
+        if (lift[i] !== goal) moving = true;
+      });
+      render();
+      lifting = moving;
+      if (moving) requestAnimationFrame(stepLift);
+    }
+    function hover(i: number) {
+      hovered = i;
+      if (!lifting && pinned.matches) {
+        lifting = true;
+        requestAnimationFrame(stepLift);
+      }
+    }
+    const queueRender = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(render);
+      }
+    };
+
+    function setMode() {
+      gallery.classList.toggle('is-pinned', pinned.matches);
+      if (pinned.matches) {
+        step = window.innerHeight * SCROLL_PER_FRAME;
+        gallery.style.height = `${window.innerHeight + last * step}px`;
+        render();
+      } else {
+        gallery.style.removeProperty('height');
+        for (const frame of frames) frame.removeAttribute('style');
+        setActive(0);
+      }
+    }
+
+    function goTo(i: number) {
+      i = clamp(i, 0, last);
+      if (pinned.matches) {
+        window.scrollTo({ top: sectionTop() + i * step, behavior: 'smooth' });
+      } else {
+        frames[i].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        setActive(i);
+      }
+    }
+
+    window.addEventListener('scroll', queueRender, { passive: true });
+    window.addEventListener('resize', setMode);
+    pinned.addEventListener('change', setMode);
+
+    // Flat row: keep the counter and caption in step with sideways swiping.
+    const track = gallery.querySelector<HTMLElement>('.gallery-track')!;
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (pinned.matches) return;
+        const centre = track.scrollLeft + track.clientWidth / 2;
+        const dist = (f: HTMLElement) => Math.abs(f.offsetLeft + f.offsetWidth / 2 - centre);
+        setActive(frames.reduce((best, f, i) => (dist(f) < dist(frames[best]) ? i : best), 0));
+      },
+      { passive: true },
+    );
+
+    // Dragging sideways and sideways trackpad scrolling move through the demos too.
+    stage.addEventListener('pointerdown', (e) => {
+      if (!pinned.matches || e.button !== 0 || (e.target as HTMLElement).closest('.gallery-controls')) return;
+      drag = { x: e.clientX, scroll: window.scrollY, moved: false };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 5) drag.moved = true;
+      if (drag.moved) window.scrollTo({ top: drag.scroll - (dx / frames[0].offsetWidth) * step * 1.4 });
+    });
+    window.addEventListener('pointerup', () => {
+      if (!drag) return;
+      suppressClick = drag.moved;
+      drag = null;
+      if (suppressClick) goTo(Math.round(position()));
+    });
+    stage.addEventListener(
+      'wheel',
+      (e) => {
+        if (!pinned.matches || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        window.scrollBy({ top: e.deltaX });
+      },
+      { passive: false },
+    );
+
+    // A click on any frame opens its dialog. Behind the dialog the tunnel moves to that frame,
+    // so closing the dialog leaves the visitor there.
+    buttons.forEach((button, i) => {
+      button.addEventListener('pointerenter', () => hover(i));
+      button.addEventListener('pointerleave', () => hovered === i && hover(-1));
+      button.addEventListener('click', () => {
+        if (suppressClick) {
+          suppressClick = false;
+          return;
+        }
+        if (flying >= 0) return;
+        const dialog = gallery.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`);
+        if (dialog) openDialog(dialog, i);
+      });
+    });
+
+    for (const b of gallery.querySelectorAll<HTMLButtonElement>('.gallery-step')) {
+      b.addEventListener('click', () => goTo(active + Number(b.dataset.step)));
+    }
+
+    // Arrow keys while the gallery fills the window.
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      if (document.querySelector('dialog[open]')) return;
+      const r = gallery.getBoundingClientRect();
+      if (!pinned.matches || r.top > 1 || r.bottom < window.innerHeight - 1) return;
+      e.preventDefault();
+      goTo(active + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+
+    // Opening a dialog. Full-window gallery: the frame itself flies out of the tunnel, turns to
+    // face the visitor and lands where the dialog shows its picture; then the dialog unfolds
+    // around it. Closing runs the same steps backwards. Flat row: the dialog grows out of the
+    // frame. Visitors who turn off animations get the dialog at once.
+    const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
+    let opener = -1;
+
+    const rect = (el: Element) => el.getBoundingClientRect();
+    // Waits for an animation; one that is cancelled (dialog closed early) counts as done.
+    const done = (a: Animation) => a.finished.then(() => undefined, () => undefined);
+    // clip-path that shows only the dialog's picture
+    function pictureOnly(dialog: HTMLDialogElement) {
+      const box = rect(dialog);
+      const to = rect(dialog.querySelector('.demo-dialog-art')!);
+      return `inset(${to.top - box.top}px ${box.right - to.right}px ${box.bottom - to.bottom}px ${to.left - box.left}px)`;
+    }
+    const WHOLE = 'inset(0px 0px 0px 0px)';
+
+    // Where the frame must be to sit exactly on the dialog's picture: its place and size, and
+    // the padding its picture needs so that, once scaled, the screenshot inside matches the
+    // dialog's. (Only the padding changes: browsers round border widths to whole pixels.)
+    function landing(dialog: HTMLDialogElement, frame: HTMLElement) {
+      const target = dialog.querySelector<HTMLElement>('.demo-dialog-art')!;
+      const to = rect(target);
+      const box = rect(stage);
+      // exact layout width (offsetWidth is rounded), not changed by the frame's 3D turn
+      const s = to.width / parseFloat(getComputedStyle(frame.querySelector('.frame-art')!).width);
+      const dx = to.left + to.width / 2 - (box.left + box.width / 2);
+      const dy = to.top + to.height / 2 - (box.top + box.height * 0.44);
+      const look = getComputedStyle(target);
+      const border = parseFloat(getComputedStyle(frame.querySelector('.frame-art')!).borderTopWidth);
+      const inset = parseFloat(look.paddingTop) + parseFloat(look.borderTopWidth); // dialog, px
+      return {
+        transform: `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0px) rotateY(0deg) scale(${s})`,
+        art: { padding: `${inset / s - border}px` },
+      };
+    }
+    // The frame's own picture padding, as it is in the tunnel.
+    function artAtHome(frame: HTMLElement) {
+      const look = getComputedStyle(frame.querySelector('.frame-art')!);
+      return { padding: look.paddingTop };
+    }
+    let held: Animation[] = []; // keeps the flown frame on the dialog's picture while it is open
+
+    // The dialog unfolds from its picture (forward) or folds back into it.
+    function unfold(dialog: HTMLDialogElement, forward: boolean) {
+      const steps = [{ clipPath: pictureOnly(dialog) }, { clipPath: WHOLE }];
+      for (const el of dialog.querySelectorAll('.demo-dialog-text, .demo-dialog-close')) {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 220,
+          delay: forward ? 140 : 0,
+          direction: forward ? 'normal' : 'reverse',
+          fill: 'both',
+        });
+      }
+      return done(
+        dialog.animate(forward ? steps : [...steps].reverse(), {
+          duration: 320,
+          easing: EASE,
+          fill: forward ? 'none' : 'forwards',
+        }),
+      );
+    }
+
+    async function openDialog(dialog: HTMLDialogElement, i: number) {
+      opener = i;
+      const frame = frames[i];
+      dialog.classList.add('is-arriving');
+      dialog.showModal();
+      if (!MOTION.matches) {
+        dialog.classList.remove('is-arriving');
+        return;
+      }
+      if (pinned.matches) {
+        flying = i;
+        // The frame flies back to its plain place on the wall, not to its hover place.
+        hovered = -1;
+        lift[i] = 0;
+        frame.style.zIndex = '3000';
+        frame.style.visibility = '';
+        const art = frame.querySelector<HTMLElement>('.frame-art')!;
+        const land = landing(dialog, frame);
+        const timing = { duration: 560, easing: EASE, fill: 'forwards' } as const;
+        held = [
+          frame.animate(
+            [
+              { transform: frame.style.transform, opacity: frame.style.opacity },
+              { transform: land.transform, opacity: 1 },
+            ],
+            timing,
+          ),
+          art.animate([artAtHome(frame), land.art], timing),
+        ];
+        await done(held[0]);
+        dialog.classList.remove('is-arriving');
+        // Move the tunnel to this frame behind the dialog.
+        if (i !== active) window.scrollTo({ top: sectionTop() + i * step, behavior: 'instant' });
+        await unfold(dialog, true);
+      } else {
+        const from = rect(frame.querySelector('.frame-art')!);
+        const to = rect(dialog.querySelector('.demo-dialog-art')!);
+        const box = rect(dialog);
+        const origin = `${to.left - box.left}px ${to.top - box.top}px`;
+        dialog.classList.remove('is-arriving');
+        dialog.animate(
+          [
+            {
+              transformOrigin: origin,
+              transform:
+                `translate(${from.left - to.left}px, ${from.top - to.top}px) ` +
+                `scale(${from.width / to.width}, ${from.height / to.height})`,
+              clipPath: pictureOnly(dialog),
+            },
+            { transformOrigin: origin, transform: 'none', clipPath: WHOLE },
+          ],
+          { duration: 500, easing: EASE },
+        );
+      }
+    }
+
+    async function closeDialog(dialog: HTMLDialogElement) {
+      if (dialog.dataset.closing) return;
+      dialog.dataset.closing = 'true';
+      dialog.classList.add('is-closing');
+      const i = opener;
+      if (MOTION.matches && i >= 0) await unfold(dialog, false);
+      dialog.close();
+      for (const a of dialog.getAnimations({ subtree: true })) a.cancel();
+      dialog.classList.remove('is-closing');
+      delete dialog.dataset.closing;
+      opener = -1;
+      if (i >= 0 && i === flying) {
+        // The frame flies from the dialog's place back into the tunnel.
+        const frame = frames[i];
+        const art = frame.querySelector<HTMLElement>('.frame-art')!;
+        const back = pose(i, position());
+        const [flown, artFlown] = held.map((a) => a.effect!.getKeyframes().at(-1)!);
+        const timing = { duration: 560, easing: EASE };
+        const home = frame.animate(
+          [
+            { transform: String(flown.transform), opacity: 1 },
+            { transform: back.transform, opacity: back.opacity },
+          ],
+          timing,
+        );
+        for (const a of held) a.cancel();
+        art.animate(
+          [{ padding: String(artFlown.padding) }, artAtHome(frame)],
+          timing,
+        );
+        held = [];
+        await done(home);
+        flying = -1;
+        render();
+      }
+    }
+
+    for (const dialog of gallery.querySelectorAll<HTMLDialogElement>('dialog')) {
+      // Click outside the dialog, the close button or Escape.
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) closeDialog(dialog);
+      });
+      dialog.querySelector('form')!.addEventListener('submit', (e) => {
+        e.preventDefault();
+        closeDialog(dialog);
+      });
+      dialog.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        closeDialog(dialog);
+      });
+    }
+
+    setMode();
+  }
+</script>

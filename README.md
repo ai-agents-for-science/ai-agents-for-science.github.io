@@ -75,8 +75,23 @@ To link a speaker's materials, add one line to their demo:
     repo: https://github.com/ai-agents-for-science/2026-12-massoudi-engineering-design
 ```
 
+A speaker's screenshot and a page people can click through go in `public/demos/`, in a
+folder named like the speaker's repository, and get two more lines:
+
+```yaml
+    image: /demos/2026-11-zerweck/preview.jpg # 4:3, about 1600 x 1200 pixels
+    page: /demos/2026-11-zerweck/index.html # or a full https:// address
+```
+
+The gallery shows the screenshot instead of a mockup, and the demo's window gets an "Open the
+demo" button. Example: Tristan Zerweck's demo in `2026-11.md`.
+
 Demos without a `repo` line are listed without a link. Events move from "Upcoming" to
 "Past events" by themselves once their date has passed.
+
+An event file with `example: true` is invented. It does not appear on the events page; the
+front-page gallery shows its first demo last, marked "More to come", until there are more
+real demos.
 
 ## Where things are
 
@@ -84,8 +99,13 @@ Demos without a `repo` line are listed without a link. Events move from "Upcomin
 |---|---|
 | `src/content/events/` | One file per event. The only place you normally edit. |
 | `src/content.config.ts` | Which fields an event file may have. |
-| `src/pages/` | The pages: front page and "For speakers". |
+| `src/pages/` | The pages: front page (`/`), events (`/events/`) and "For speakers". |
+| `src/components/DemoGallery.astro` | The front-page gallery: one frame per demo, in a 3D tunnel. |
+| `src/components/DemoPicture.astro` | A demo's screenshot, or its mockup when there is none. |
+| `src/components/DemoMockup.astro` | Stand-in demo pictures, until speakers send screenshots. |
+| `public/demos/` | Speakers' screenshots and demo pages, one folder per demo. |
 | `src/components/EventDetail.astro` | How one event is displayed. |
+| `public/logo.png` | The square logo next to the title on the front page. |
 | `src/styles/site.css` | All styling. |
 | `scripts/luma-text.mjs` | Prints an event's description for Luma. |
 | `.github/workflows/deploy.yml` | Publishes the site. Manual only until launch. |

@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SuperVMC loop: How much faster each record recipe got</title><style>/* Version 2, "Spin field". One family (Schibsted Grotesk); colours from the cyclic colour map of the XY simulation. */
+/* latin-ext */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(fonts/schibsted-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(fonts/schibsted-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(fonts/schibsted-latin-ext-3.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(fonts/schibsted-latin-4.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+:root{--bg:#fff;--ink:#1b1a33;--muted:#686881;--line:#e3e2eb;--tint:#f3f3f8;--blue:#4a6db0;--red:#9e4440;--wrap:1240px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Schibsted Grotesk",system-ui,sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{color:var(--red)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);max-width:var(--wrap);margin:0 auto;padding:22px 32px;
+ display:flex;justify-content:space-between;align-items:baseline;gap:14px 24px;flex-wrap:wrap}
+.brand{color:var(--ink);font-weight:700;font-size:18px}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}.bar nav a{color:var(--ink)}.bar nav a:hover{color:var(--blue)}
+.stamp{color:var(--muted);font-size:15px}
+.hero{max-width:var(--wrap);margin:0 auto;padding:28px 32px 48px}
+h1{margin:0 0 18px;font-size:clamp(42px,5.6vw,84px);line-height:.94;font-weight:700;letter-spacing:-.025em}
+.hero.page h1{font-size:clamp(38px,4.6vw,64px)}
+.lede{margin:0 0 10px;font-size:20px;max-width:62ch}
+.when{margin:0;font-size:15px;color:var(--muted)}
+.live{font-weight:600;color:var(--ink)}
+.live::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;background:#1f9d55;
+ animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.live::before{animation:none}}
+.block{max-width:var(--wrap);margin:0 auto;padding:40px 32px 24px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:48px;
+ border-top:1px solid var(--line)}
+h2{margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.side{margin:10px 0 0;font-size:15px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 26px}
+.tiles.one{grid-template-columns:1fr}
+.tile{display:block;color:var(--ink)}
+.tile:hover{color:var(--ink)}.tile:hover .thumb{border-color:var(--ink)}
+.thumb{border:1px solid var(--line);padding:10px;background:#fff;pointer-events:none}
+.thumb svg{display:block;width:100%;height:auto}
+.cap h3{margin:12px 0 0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px}
+.cap p{margin:2px 0 0;font-size:14.5px;color:var(--muted);line-height:1.4}
+.dash{flex:none;width:18px;height:3px;border-radius:2px;background:var(--c)}
+.steps{margin:0;padding-left:1.4em;font-size:16px;line-height:1.5}
+.steps li{padding:1px 0}
+.steps li::marker{font-weight:600}
+.block.small{padding-top:24px;padding-bottom:16px}.block.small h2{font-size:20px}
+.prob{margin:0;display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 18px;font-size:16px;line-height:1.5}
+.prob dt{font-weight:600}.prob dd{margin:0}.prob .src{font-size:14px;color:var(--muted)}
+.ham .eq{overflow-x:auto;max-width:100%;margin:0 0 6px}.ham .eq.cont{padding-left:2.2em}.ham math{font-size:21px}.ham .long math{font-size:17px}.ham .eq+.eq{margin-top:4px}.prob math{font-size:19px}.prob-d>summary{padding-top:0}
+.more{margin:0}
+.faq{border-bottom:1px solid var(--line)}.faq>summary{font-size:16.5px}
+.faq .ans{padding:0 0 16px 34px;font-size:15.5px;color:#3c3b55;max-width:80ch}.faq .ans p{margin:0 0 8px}
+.faq .ans ul{margin:0 0 8px;padding-left:1.2em}.faq .ans li{margin:0 0 4px}
+.more>summary{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none;font-weight:600;font-size:15px}
+.more>summary::-webkit-details-marker{display:none}.more>summary::marker{content:""}
+.more>summary::before{content:"";width:22px;height:3px;border-radius:2px;background:rgb(101,108,180);transition:transform .25s ease}
+.more[open]>summary::before{transform:rotate(90deg)}.more>summary:hover{color:var(--blue)}
+.more>summary .l,.more[open]>summary .m{display:none}.more[open]>summary .l{display:inline}
+.fig{margin:0}.fig svg{display:block;width:100%;height:auto}
+.sem .badge{float:right;margin:0 0 0 12px;padding:0 6px;border:1px solid rgba(74,109,176,.45);border-radius:3px;
+  font-size:.72em;font-weight:500;letter-spacing:.02em;vertical-align:2px;color:#4a6db0;background:rgba(74,109,176,.06)}
+.sem .badge.start{border-color:#c9c8d6;color:var(--muted);background:none}
+.fig figcaption{margin-top:12px;font-size:14.5px;color:var(--muted);max-width:80ch}
+.notes p,.notes{margin:0 0 10px;font-size:15.5px;color:#3c3b55;max-width:75ch}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 22px 7px 0;border-bottom:1px solid var(--line)}th{font-weight:600}
+.sem{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.sem li{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sem time{font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sem .st{margin:0;font-size:15.5px;font-weight:600}.sem .sw{margin:2px 0 0;font-size:14.5px;color:var(--muted)}
+svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--muted);font-size:13px}svg .m.off{fill:#9c9bb0}svg .t{font-size:15px;font-weight:600}
+svg .g{stroke:var(--line);stroke-width:1}svg .a{stroke:#9c9bb0;stroke-width:1}
+.thumb svg text{display:none}
+@media(max-width:960px){.block{grid-template-columns:1fr;gap:20px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){body{font-size:16px}.bar,.hero,.block{padding-left:18px;padding-right:18px}
+ .tiles{grid-template-columns:1fr}
+ .sem li{grid-template-columns:1fr;gap:2px}}
+</style></head><body><p class="snapshot-note" style="margin:0;padding:.6rem 1rem;background:#fff6d6;color:#1f2d4d;font:14px/1.4 system-ui,sans-serif;text-align:center">Snapshot of 19 Nov 2026, as shown live at <a href="https://aiagentsforscience.com" style="color:inherit">AI Agents for Science Zurich</a>. The agents kept running; this page does not update.</p><div class="bar"><a class="brand" href="index.html">Research agents for quantum physics</a><nav><a href="activity.html">← All running agents</a><a href="index.html">All agents</a><a href="qmbl-watch.html">QMBL arXiv watcher →</a></nav></div><header class="hero page"><h1>SuperVMC loop</h1><p class="lede">How much faster each record recipe got</p><p class="when"><b class="live">running</b> · last activity 2026-11-19 06:02</p></header><section class="block small"><div><h2>How this loop works</h2><p class="side"><em>autoresearch</em></p></div><ol class="steps"><li>Each record family has one worker agent. It proposes one change that should make that family&#x27;s record recipe faster.</li><li>The tests run, and a check compares the changed code with the old code number by number.</li><li>Two GPU jobs time the old and the changed code side by side.</li><li>Same results and at least 1 % faster in both jobs: kept. Otherwise discarded.</li><li>Each night the kept changes of all families are merged, re-timed and released to the record loops.</li></ol></section><section class="block"><h2>Figure</h2><figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 64 1000 440" role="img" aria-label="SuperVMC: how much faster the code got">
+<desc>Right, the one loop (since 18 Nov): 52 iterations decided, 33 kept, on the record recipes of 8 QMBL families. Speed-up = product of the kept speed ratios (the smaller of two timing jobs). Left, the retired loop (stopped 18 Nov): 347 iterations, 166 kept, on 6 benchmark problems. Speed-up = time to the target energy at the first record / last record time. The two loops time different problems, so each panel has its own axis. Log scales.</desc>
+<text class="t" x="70" y="86">Retired loop, 347 iterations</text>
+<line class="g" x1="70" x2="320" y1="400.0" y2="400.0"/><text class="m" x="62" y="404.0" text-anchor="end">1×</text>
+<line class="g" x1="70" x2="320" y1="317.0" y2="317.0"/><text class="m" x="62" y="321.0" text-anchor="end">10×</text>
+<line class="g" x1="70" x2="320" y1="234.0" y2="234.0"/><text class="m" x="62" y="238.0" text-anchor="end">100×</text>
+<line class="g" x1="70" x2="320" y1="151.1" y2="151.1"/><text class="m" x="62" y="155.1" text-anchor="end">1,000×</text>
+<line class="a" x1="70" x2="320" y1="400" y2="400"/>
+<text class="m" x="70.0" y="466" text-anchor="middle">0</text>
+<text class="m" x="142.0" y="466" text-anchor="middle">100</text>
+<text class="m" x="214.1" y="466" text-anchor="middle">200</text>
+<text class="m" x="286.1" y="466" text-anchor="middle">300</text>
+<text class="m" x="195.0" y="486" text-anchor="middle">iteration</text><text class="m" x="58" y="438" text-anchor="end">ideas</text><line class="g" x1="70" x2="320" y1="434" y2="434"/>
+<rect x="70.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="71.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="72.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="73.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="75.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="76.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="77.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="80.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="81.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="82.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="82.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="83.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="84.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="84.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="85.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="86.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="87.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="87.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="88.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="89.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="89.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="90.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="91.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="92.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="92.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="93.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="94.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="94.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="95.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="96.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="97.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="97.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="98.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="99.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="100.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="100.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="101.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="102.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="105.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="106.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="109.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="114.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="115.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="118.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="122.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="124.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="125.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="128.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="131.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="136.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="138.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="138.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="139.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="140.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="143.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="146.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="148.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="150.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="153.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="154.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="155.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="158.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="160.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="161.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="164.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="165.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="166.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="167.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="167.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="169.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="170.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="172.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="175.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="176.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="179.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="180.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="182.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="187.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="188.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="189.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="191.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="192.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="193.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="195.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="197.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="198.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="202.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="203.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="205.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="207.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="209.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="210.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="213.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="216.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="217.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="218.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="220.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="221.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="223.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="224.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="225.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="226.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="226.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="228.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="228.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="229.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="230.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="231.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="231.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="232.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="233.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="234.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="234.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="237.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="238.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="239.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="240.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="241.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="247.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="247.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="248.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="249.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="249.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="251.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="252.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="259.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="260.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="261.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="262.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="262.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="263.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="264.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="265.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="267.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="267.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="269.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="272.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="272.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="277.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="278.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="279.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="280.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="280.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="281.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="282.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="283.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="284.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="285.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="288.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="289.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="290.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="291.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="292.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="293.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="293.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="294.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="295.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="297.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="298.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="298.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="299.5" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="301.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="302.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="303.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="303.9" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="304.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="305.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="306.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="308.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="309.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="311.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="311.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="313.2" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="314.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="314.7" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="315.4" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="316.1" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="316.8" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="317.6" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="318.3" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="319.0" y="425" width="2" height="18" fill="#b9b8cb"/>
+<rect x="69.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="71.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="74.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="74.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="76.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="78.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="79.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="79.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="102.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="103.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="104.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="105.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="107.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="107.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="108.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="110.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="110.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="111.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="112.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="112.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="113.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="115.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="116.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="117.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="118.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="119.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="120.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="120.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="121.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="123.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="123.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="125.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="126.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="127.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="128.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="129.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="130.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="131.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="132.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="133.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="133.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="134.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="135.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="136.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="137.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="141.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="141.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="142.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="143.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="144.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="145.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="146.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="147.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="149.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="149.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="151.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="151.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="152.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="154.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="156.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="156.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="157.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="159.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="159.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="161.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="162.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="163.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="164.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="168.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="169.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="171.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="172.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="173.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="174.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="174.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="177.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="177.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="178.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="180.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="181.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="182.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="183.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="184.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="185.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="185.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="186.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="187.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="190.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="190.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="192.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="194.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="195.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="196.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="198.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="199.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="200.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="200.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="201.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="203.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="204.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="205.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="206.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="208.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="208.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="210.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="211.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="212.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="213.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="214.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="215.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="216.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="218.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="219.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="221.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="222.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="223.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="227.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="235.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="236.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="236.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="239.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="241.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="242.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="243.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="244.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="244.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="245.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="246.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="250.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="252.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="253.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="254.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="254.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="255.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="256.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="257.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="257.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="258.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="259.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="265.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="266.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="268.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="270.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="270.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="271.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="273.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="274.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="275.1" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="275.8" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="276.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="277.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="283.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="285.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="286.6" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="287.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="288.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="290.2" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="295.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="296.7" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="300.3" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="301.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="306.0" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="307.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="308.9" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="310.4" y="425" width="2" height="18" fill="#4a6db0"/>
+<rect x="312.5" y="425" width="2" height="18" fill="#4a6db0"/>
+<path d="M111.8,400.0 H111.8 V386.1 H112.5 V384.1 H113.2 V368.7 H114.7 V343.8 H116.1 V296.1 H118.3 V294.9 H119.0 V294.6 H120.4 V279.3 H121.2 V277.2 H122.6 V276.7 H124.0 V276.1 H124.8 V272.2 H126.9 V271.4 H127.6 V265.8 H128.4 V261.5 H134.1 V261.3 H146.4 V261.0 H155.7 V260.4 H157.9 V260.2 H164.4 V244.2 H165.1 V241.0 H178.1 V240.5 H184.6 V239.1 H200.4 V209.4 H202.6 V170.9 H204.0 V167.5 H205.4 V134.4 H214.1 V124.1 H271.7 V109.5 H320.0" fill="none" stroke="#4a6db0" stroke-width="2.2" stroke-linejoin="round"/><circle cx="320.0" cy="109.5" r="4" fill="#4a6db0" stroke="#fcfcfb" stroke-width="1.5"/>
+<path d="M109.6,400.0 H109.6 V373.0 H111.1 V332.5 H111.8 V332.3 H113.9 V293.8 H117.6 V281.6 H118.3 V281.4 H119.0 V281.3 H120.4 V280.8 H121.2 V280.6 H121.9 V280.1 H122.6 V280.0 H127.6 V279.9 H128.4 V279.1 H131.2 V275.6 H132.0 V274.3 H134.1 V273.9 H134.8 V271.9 H135.6 V271.1 H136.3 V269.4 H137.0 V268.2 H138.4 V268.1 H142.0 V264.3 H142.8 V263.2 H144.2 V207.5 H145.6 V207.2 H157.2 V205.2 H157.9 V203.6 H158.6 V201.8 H160.1 V199.5 H162.2 V198.7 H169.4 V198.3 H183.1 V195.0 H185.3 V194.5 H187.4 V194.1 H188.9 V192.7 H195.4 V191.8 H197.5 V190.8 H200.4 V157.5 H201.8 V156.3 H205.4 V122.6 H207.6 V119.2 H216.3 V115.4 H320.0" fill="none" stroke="#9e4440" stroke-width="2.2" stroke-linejoin="round"/><circle cx="320.0" cy="115.4" r="4" fill="#9e4440" stroke="#fcfcfb" stroke-width="1.5"/>
+<path d="M108.2,400.0 H108.2 V333.2 H108.9 V310.0 H111.1 V306.8 H112.5 V306.7 H113.2 V277.8 H114.7 V277.5 H117.6 V267.7 H119.0 V265.4 H121.2 V265.3 H121.9 V263.9 H122.6 V263.6 H128.4 V263.5 H133.4 V262.1 H134.1 V261.8 H138.4 V261.5 H142.0 V256.8 H142.8 V256.7 H143.5 V235.7 H146.4 V235.1 H147.8 V235.0 H157.2 V234.9 H160.1 V234.8 H163.7 V234.4 H170.9 V228.0 H178.1 V227.5 H183.1 V226.6 H186.7 V226.1 H191.8 V217.8 H197.5 V211.0 H200.4 V180.5 H205.4 V153.2 H209.8 V152.2 H213.4 V151.2 H216.3 V144.4 H242.9 V143.1 H251.6 V141.8 H253.7 V140.5 H267.4 V139.1 H289.0 V136.1 H320.0" fill="none" stroke="rgb(64,32,94)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="320.0" cy="136.1" r="4" fill="rgb(64,32,94)" stroke="#fcfcfb" stroke-width="1.5"/>
+<path d="M111.8,400.0 H111.8 V399.7 H112.5 V399.7 H113.2 V387.7 H117.6 V360.0 H118.3 V350.8 H119.0 V349.3 H121.2 V349.1 H121.9 V347.0 H122.6 V346.4 H128.4 V345.8 H129.8 V343.3 H133.4 V342.8 H134.1 V341.7 H135.6 V341.7 H137.0 V341.7 H138.4 V341.0 H142.0 V255.1 H146.4 V254.9 H155.7 V253.4 H172.3 V239.0 H173.0 V234.7 H178.1 V234.3 H183.1 V230.5 H191.8 V222.0 H199.0 V221.5 H200.4 V189.7 H205.4 V160.8 H216.3 V154.8 H269.6 V147.5 H320.0" fill="none" stroke="rgb(173,78,71)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="320.0" cy="147.5" r="4" fill="rgb(173,78,71)" stroke="#fcfcfb" stroke-width="1.5"/>
+<path d="M169.4,400.0 H169.4 V394.0 H174.5 V383.6 H175.2 V343.1 H175.9 V334.3 H178.1 V332.1 H178.8 V325.5 H181.0 V323.0 H182.4 V322.7 H183.1 V312.0 H184.6 V311.6 H185.3 V302.2 H196.8 V283.4 H200.4 V256.0 H204.0 V255.6 H205.4 V226.3 H206.9 V223.4 H209.8 V222.4 H213.4 V221.4 H214.1 V220.3 H228.5 V219.2 H245.8 V216.8 H247.2 V215.6 H260.2 V214.4 H266.7 V213.0 H271.7 V211.7 H276.1 V210.3 H276.8 V208.8 H277.5 V207.3 H320.0" fill="none" stroke="rgb(108,130,188)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="320.0" cy="207.3" r="4" fill="rgb(108,130,188)" stroke="#fcfcfb" stroke-width="1.5"/>
+<path d="M103.9,400.0 H103.9 V398.9 H104.6 V397.1 H105.3 V393.5 H106.7 V393.2 H108.2 V392.9 H108.9 V392.8 H111.8 V392.8 H113.9 V371.3 H117.6 V340.8 H135.6 V340.8 H136.3 V340.7 H147.8 V340.4 H148.5 V339.2 H150.0 V339.1 H150.7 V338.6 H152.1 V336.2 H152.9 V334.4 H153.6 V334.0 H157.2 V334.0 H158.6 V333.9 H160.1 V333.9 H160.8 V333.8 H162.2 V333.5 H163.7 V333.4 H164.4 V333.3 H178.1 V333.0 H179.5 V331.8 H184.6 V330.9 H200.4 V330.7 H201.1 V330.5 H201.8 V330.5 H202.6 V330.3 H204.0 V325.6 H205.4 V293.6 H206.9 V291.6 H207.6 V291.3 H209.0 V290.5 H209.8 V290.4 H212.7 V290.0 H217.7 V289.9 H237.1 V289.9 H237.9 V289.8 H240.7 V289.6 H242.9 V289.2 H243.6 V289.0 H245.1 V288.8 H245.8 V288.3 H246.5 V288.2 H247.2 V288.1 H251.6 V288.0 H253.7 V287.5 H258.0 V287.1 H260.2 V286.9 H266.7 V285.7 H267.4 V285.5 H271.0 V285.1 H274.6 V284.6 H275.3 V283.8 H276.1 V282.8 H276.8 V282.0 H277.5 V280.7 H278.9 V280.3 H284.7 V278.7 H286.9 V276.7 H287.6 V276.4 H288.3 V276.1 H289.0 V273.4 H291.2 V272.5 H296.9 V272.2 H297.7 V271.6 H301.3 V270.7 H307.0 V269.9 H308.5 V269.6 H309.9 V268.9 H320.0" fill="none" stroke="rgb(122,40,64)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="320.0" cy="268.9" r="4" fill="rgb(122,40,64)" stroke="#fcfcfb" stroke-width="1.5"/>
+<text class="m" x="330.0" y="113.5" style="fill:#4a6db0;font-weight:600">heis_chain200  3,200×</text>
+<text class="m" x="330.0" y="129.5" style="fill:#9e4440;font-weight:600">hub_sq8  2,700×</text>
+<text class="m" x="330.0" y="145.5" style="fill:rgb(64,32,94);font-weight:600">heis_tri12  1,500×</text>
+<text class="m" x="330.0" y="161.5" style="fill:rgb(173,78,71);font-weight:600">heis_kag6  1,100×</text>
+<text class="m" x="330.0" y="211.3" style="fill:rgb(108,130,188);font-weight:600">tfi_sq10  210×</text>
+<text class="m" x="330.0" y="272.9" style="fill:rgb(122,40,64);font-weight:600">j1j2_sq10  38×</text>
+<text class="t" x="520" y="86">One loop, since 18 Nov</text>
+<line class="g" x1="520" x2="760" y1="400.0" y2="400.0"/><text class="m" x="512" y="404.0" text-anchor="end">1×</text>
+<line class="g" x1="520" x2="760" y1="312.6" y2="312.6"/><text class="m" x="512" y="316.6" text-anchor="end">1.5×</text>
+<line class="g" x1="520" x2="760" y1="250.5" y2="250.5"/><text class="m" x="512" y="254.5" text-anchor="end">2×</text>
+<line class="g" x1="520" x2="760" y1="163.1" y2="163.1"/><text class="m" x="512" y="167.1" text-anchor="end">3×</text>
+<line class="g" x1="520" x2="760" y1="101.0" y2="101.0"/><text class="m" x="512" y="105.0" text-anchor="end">4×</text>
+<line class="a" x1="520" x2="760" y1="400" y2="400"/>
+<text class="m" x="520.0" y="420" text-anchor="middle">0</text>
+<text class="m" x="554.3" y="420" text-anchor="middle">2</text>
+<text class="m" x="588.6" y="420" text-anchor="middle">4</text>
+<text class="m" x="622.9" y="420" text-anchor="middle">6</text>
+<text class="m" x="657.1" y="420" text-anchor="middle">8</text>
+<text class="m" x="691.4" y="420" text-anchor="middle">10</text>
+<text class="m" x="725.7" y="420" text-anchor="middle">12</text>
+<text class="m" x="760.0" y="420" text-anchor="middle">14</text>
+<text class="m" x="640.0" y="440" text-anchor="middle">iteration of each family's worker</text>
+<path d="M520.0,400.0 H537.1 V230.6 H554.3 V225.9 H571.4 V211.3 H588.6 V205.5 H605.7 V196.7 H622.9 V174.5 H640.0 V158.3 H657.1 V149.9 H674.3 V143.3 H691.4 V143.3 H708.6 V143.3 H725.7 V135.0 H742.9 V130.1 H760.0 V130.1" fill="none" stroke="#4a6db0" stroke-width="2.2" stroke-linejoin="round"/><circle cx="537.1" cy="230.6" r="3.5" fill="#4a6db0"/><circle cx="554.3" cy="225.9" r="3.5" fill="#4a6db0"/><circle cx="571.4" cy="211.3" r="3.5" fill="#4a6db0"/><circle cx="588.6" cy="205.5" r="3.5" fill="#4a6db0"/><circle cx="605.7" cy="196.7" r="3.5" fill="#4a6db0"/><circle cx="622.9" cy="174.5" r="3.5" fill="#4a6db0"/><circle cx="640.0" cy="158.3" r="3.5" fill="#4a6db0"/><circle cx="657.1" cy="149.9" r="3.5" fill="#4a6db0"/><circle cx="674.3" cy="143.3" r="3.5" fill="#4a6db0"/><circle cx="725.7" cy="135.0" r="3.5" fill="#4a6db0"/><circle cx="742.9" cy="130.1" r="3.5" fill="#4a6db0"/>
+<path d="M520.0,400.0 H537.1 V371.9 H554.3 V248.9 H571.4 V248.9 H588.6 V246.1 H605.7 V225.6 H622.9 V209.4 H640.0 V209.4 H657.1 V187.7 H674.3 V163.6" fill="none" stroke="#9e4440" stroke-width="2.2" stroke-linejoin="round"/><circle cx="537.1" cy="371.9" r="3.5" fill="#9e4440"/><circle cx="554.3" cy="248.9" r="3.5" fill="#9e4440"/><circle cx="588.6" cy="246.1" r="3.5" fill="#9e4440"/><circle cx="605.7" cy="225.6" r="3.5" fill="#9e4440"/><circle cx="622.9" cy="209.4" r="3.5" fill="#9e4440"/><circle cx="657.1" cy="187.7" r="3.5" fill="#9e4440"/><circle cx="674.3" cy="163.6" r="3.5" fill="#9e4440"/>
+<path d="M520.0,400.0 H537.1 V396.6 H554.3 V377.4 H571.4 V355.5 H588.6 V355.5 H605.7 V337.3 H622.9 V261.2 H640.0 V234.9 H657.1 V222.3 H674.3 V215.1 H691.4 V215.1 H708.6 V215.1 H725.7 V215.1 H742.9 V199.1" fill="none" stroke="rgb(64,32,94)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="537.1" cy="396.6" r="3.5" fill="rgb(64,32,94)"/><circle cx="554.3" cy="377.4" r="3.5" fill="rgb(64,32,94)"/><circle cx="571.4" cy="355.5" r="3.5" fill="rgb(64,32,94)"/><circle cx="605.7" cy="337.3" r="3.5" fill="rgb(64,32,94)"/><circle cx="622.9" cy="261.2" r="3.5" fill="rgb(64,32,94)"/><circle cx="640.0" cy="234.9" r="3.5" fill="rgb(64,32,94)"/><circle cx="657.1" cy="222.3" r="3.5" fill="rgb(64,32,94)"/><circle cx="674.3" cy="215.1" r="3.5" fill="rgb(64,32,94)"/><circle cx="742.9" cy="199.1" r="3.5" fill="rgb(64,32,94)"/>
+<path d="M520.0,400.0 H537.1 V390.3 H554.3 V385.6 H571.4 V351.7 H588.6 V351.7 H605.7 V351.7 H622.9 V351.7" fill="none" stroke="rgb(173,78,71)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="537.1" cy="390.3" r="3.5" fill="rgb(173,78,71)"/><circle cx="554.3" cy="385.6" r="3.5" fill="rgb(173,78,71)"/><circle cx="571.4" cy="351.7" r="3.5" fill="rgb(173,78,71)"/>
+<path d="M520.0,400.0 H537.1 V390.3 H554.3 V387.1 H571.4 V387.1" fill="none" stroke="rgb(108,130,188)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="537.1" cy="390.3" r="3.5" fill="rgb(108,130,188)"/><circle cx="554.3" cy="387.1" r="3.5" fill="rgb(108,130,188)"/>
+<path d="M520.0,400.0 H537.1 V400.0 H554.3 V397.8 H571.4 V397.8 H588.6 V397.8 H605.7 V397.8" fill="none" stroke="rgb(122,40,64)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="554.3" cy="397.8" r="3.5" fill="rgb(122,40,64)"/>
+<path d="M520.0,400.0 H537.1 V400.0 H554.3 V400.0" fill="none" stroke="rgb(166,180,203)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M520.0,400.0" fill="none" stroke="#4a6db0" stroke-width="2.2" stroke-linejoin="round"/>
+<text class="m" x="770.0" y="134.1" style="fill:#4a6db0;font-weight:600">H chain  3.50×</text>
+<text class="m" x="770.0" y="167.6" style="fill:#9e4440;font-weight:600">Heisenberg shuriken  2.99×</text>
+<text class="m" x="770.0" y="203.1" style="fill:rgb(64,32,94);font-weight:600">Electron gas  2.54×</text>
+<text class="m" x="770.0" y="355.7" style="fill:rgb(173,78,71);font-weight:600">J1-J2  1.25×</text>
+<text class="m" x="770.0" y="391.1" style="fill:rgb(108,130,188);font-weight:600">Heisenberg triangular  1.06×</text>
+<text class="m" x="770.0" y="407.1" style="fill:rgb(122,40,64);font-weight:600">TF Ising  1.01×</text>
+<text class="m" x="770.0" y="423.1" style="fill:rgb(166,180,203);font-weight:600">Hubbard  1.00×</text>
+<text class="m" x="770.0" y="439.1" style="fill:#4a6db0;font-weight:600">Shastry-Sutherland  1.00×</text>
+</svg><figcaption>Right, the one loop (since 18 Nov): 52 iterations decided, 33 kept, on the record recipes of 8 QMBL families. Speed-up = product of the kept speed ratios (the smaller of two timing jobs). Left, the retired loop (stopped 18 Nov): 347 iterations, 166 kept, on 6 benchmark problems. Speed-up = time to the target energy at the first record / last record time. The two loops time different problems, so each panel has its own axis. Log scales.</figcaption></figure></section><section class="block"><h2>Numbers</h2><div><table><tr><th>One loop: record recipe</th><th>Worker</th><th>Iterations</th><th>Kept</th><th>Speed-up</th></tr><tr><td>Hydrogen chain, 10 atoms, R = 1.6 bohr</td><td>waiting</td><td>14</td><td>11</td><td>3.50×</td></tr><tr><td>Heisenberg shuriken, 216 sites</td><td>waiting</td><td>9</td><td>7</td><td>2.99×</td></tr><tr><td>2D electron gas, 26 electrons, rs = 5</td><td>waiting</td><td>13</td><td>9</td><td>2.54×</td></tr><tr><td>J1-J2 square, 100 sites, J2 = 0.48</td><td>asleep</td><td>6</td><td>3</td><td>1.25×</td></tr><tr><td>Heisenberg triangular, 144 sites</td><td>waiting</td><td>3</td><td>2</td><td>1.06×</td></tr><tr><td>Transverse-field Ising square, 121 sites, h = 2.9</td><td>asleep</td><td>5</td><td>1</td><td>1.01×</td></tr><tr><td>Hubbard rectangular, 288 sites, U = 12</td><td>waiting</td><td>2</td><td>0</td><td>1.00×</td></tr><tr><td>Shastry-Sutherland square, 144 sites</td><td>running</td><td>0</td><td>0</td><td>1.00×</td></tr></table><p class="side">&nbsp;</p><table><tr><th>Retired loop: benchmark</th><th>First record</th><th>Last record</th><th>Record moves</th></tr><tr><td>j1j2_sq10</td><td>824.5 s</td><td>21.7 s</td><td>74</td></tr><tr><td>heis_tri12</td><td>3487.0 s</td><td>2.3 s</td><td>39</td></tr><tr><td>hub_sq8</td><td>2423.1 s</td><td>0.9 s</td><td>42</td></tr><tr><td>heis_kag6</td><td>992.4 s</td><td>0.9 s</td><td>29</td></tr><tr><td>heis_chain200</td><td>634.4 s</td><td>0.2 s</td><td>29</td></tr><tr><td>tfi_sq10</td><td>483.4 s</td><td>2.3 s</td><td>28</td></tr></table></div></section><footer class="block"><h2>FAQ</h2><div><details class="more faq"><summary>What are the most common reasons for a run to crash?</summary><div class="ans"><p>The loops' database marks a run crashed whenever its process ended with an error code. Of the 1,274 record-loop runs marked so:</p><ul><li><b>Stopped from outside</b> (38 %): the run gave its GPU back after a checkpoint, hit its time limit, or its loop closed; many continue later as a new segment</li><li><b>Code error</b> (17 %): a bug in the agent's new code</li><li><b>Unstable training</b> (15 %): the energy blew up or became NaN, and the harness ended the run</li><li><b>Other or not recorded</b> (30 %): small test runs, script exit codes, a few out-of-memory kills</li></ul><p>The page draws the runs stopped from outside as short grey marks, not red: they are paused, not failed. Red marks are the real failures (code errors and unstable training). In each loop's History, the test runs, failures and stopped runs of a day are merged into one line.</p></div></details><details class="more faq"><summary>What kind of changes does the agent keep?</summary><div class="ans"><p><b>Record loops</b> (lower energy). From 188 kept changes in 8 model families, counted on 12 Nov:</p><ul><li>Kept in 6 of the 8 families: symmetry projection of the trained state, longer training, and a wider network that starts out computing the same state. Each gives about 1e-4 to 3e-4 per site.</li><li>Larger gains in fewer families: one Lanczos step (3 families, about 1e-3 per site) and a warm start from the trained state of a neighbouring problem (2 families, up to about 7e-3 per site).</li><li>New terms in the wave function (RBM factors, hidden pair modes) helped when added at zero and trained from the best state (4 families).</li><li>Never carried over between families: weight averaging (SWA, EMA) and variance or entropy regularisers.</li></ul><p><b>SuperVMC</b> (same result, faster):</p><ul><li>Fused GPU kernels, for example one kernel for the whole MPS scan or a Winograd convolution layer.</li><li>Sampler tuning: fewer burn-in sweeps, drawing the next samples while the GPU still works.</li><li>Lower precision where the results stay the same (TF32 sampling).</li><li>Schedules: half-size batches early in training, a smaller stochastic-reconfiguration shift late.</li></ul></div></details><details class="more faq"><summary>How many resources does this cost?</summary><div class="ans"><ul><li><b>Record loops:</b> 106 loops since 7 Oct, 3,914 runs, about 8,700 hours of run time, most runs on one GPU each. The GPUs are the group's shared H100s.</li><li><b>SuperVMC:</b> one loop on L40S GPUs (up to 3 cards at a time), 347 iterations since 16 Oct.</li></ul></div></details><details class="more faq"><summary>How are results validated?</summary><div class="ans"><p>Every energy in the Improvements lists, and every filled dot, comes from the <b>frozen scorer</b>, not from the agent. The hollow dots are training results: the run's own estimate.</p><ul><li>The scorer is separate code. Its files are read-only in each loop, and a watchdog checks their hash, so the agent cannot edit it.</li><li>It loads the trained state and measures the energy with a fixed budget: 65,536 samples for spin models, 131,072 for electrons. The loop keeps a change if this score is lower, with no σ margin, so many steps are within 2σ.</li><li>Before a code path trains on the big system, it is checked against an exact result on a small system: exact diagonalisation of a small lattice, or a small molecule such as H₂ for the hydrogen loops.</li><li>A DMRG state is claimed with its exact energy, not a Monte Carlo estimate. A Lanczos step is allowed only when the published result it aims at uses one.</li><li>A score below the best published variational energy is only a claim. For the record book the state is measured a second time with a new seed: both measurements must agree within 2.5σ and lie more than 3σ below the published energy. These second measurements run in one batch when the paper is written.</li></ul><p>SuperVMC uses a <b>frozen harness</b>: the full test suite, then for exact changes the same float64 results, and for the others the same target energy, reached faster.</p></div></details><details class="more faq"><summary>Who decides what to try?</summary><div class="ans"><p>The agent in each loop (Claude Code) reads the loop's notes and chooses the next change. A supervising agent restarts agents that stall. A person chooses the problems, writes the scorer and the rules, and gives occasional human directives.</p></div></details><details class="more faq"><summary>Why do record loops close?</summary><div class="ans"><p>A loop closes 48 hours after its first claim, after 4 new states in a row that do not improve, or 48 hours after its first run if it makes no claim. The pipeline then starts a new loop on the next problem, with at most 2 open loops per code family.</p></div></details><details class="more faq"><summary>What does &quot;step …, within 2σ&quot; mean?</summary><div class="ans"><p>Each improvement gives the step from the previous best state, in units of the joint error bar of the two frozen scores, √(σ₁² + σ₂²). For two scores with the same σ that is √2·σ: the difference of two noisy numbers carries the noise of both. Below 2 of these units the line says "within 2σ": the step could be noise. QMBL's own tie rule is looser (error bars that overlap at 2σ, about 4σ for equal bars).</p></div></details><details class="more faq"><summary>Why are there more dots than History lines?</summary><div class="ans"><p>A dot is a measurement, a History line is a run. One run can give two dots: its training result (hollow) and its frozen score (filled), and a state measured again gives more. Runs without an energy (tests, failures, stopped and running runs) have no dot, and most of them are merged into one line per day. Some frozen scores have no run of their own: re-scores by the claims step.</p></div></details></div></footer><script>document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')location.href='qmbl-watch.html';if(e.key==='ArrowLeft')location.href='activity.html';if(e.key==='Escape')location.href='index.html';});</script></body></html>

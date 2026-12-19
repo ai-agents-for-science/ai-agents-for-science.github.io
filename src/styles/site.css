@@ -13,7 +13,11 @@
   --head-style: italic;
   --head-weight: 700;
   --head-spacing: -0.01em;
-  --width: 62rem;
+  --width: 110rem;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --grid: 28px;
+  --grid-dot: color-mix(in srgb, var(--ink) 16%, transparent);
+  --grid-dot-lit: color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
 *,
@@ -22,19 +26,49 @@
   box-sizing: border-box;
 }
 
+/* Text grows with the window: 18 px on phones, about 22 px at 1440 px, 25 px at 1920 px. */
 html {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 106.25%;
+  font-size: clamp(16px, calc(11px + 0.45vw), 20px);
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
 
+/* Header, page and footer share one text width; the gallery uses the full window width. */
 body {
-  margin: 0 auto;
+  margin: 0;
+  overflow-x: clip;
+}
+
+/* Background: a dot grid fixed to the window (::after). Near the mouse pointer the dots
+   light up (::before; the pointer position comes from the script in Base.astro). */
+body::after,
+body::before {
+  background-size: var(--grid) var(--grid);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+}
+body::after {
+  background-image: radial-gradient(circle, var(--grid-dot) 1.1px, transparent 1.6px);
+  z-index: -2;
+}
+body::before {
+  background-image: radial-gradient(circle, var(--grid-dot-lit) 1.4px, transparent 1.9px);
+  -webkit-mask-image: radial-gradient(circle 14rem at var(--mx, -50vw) var(--my, -50vh), #000, transparent);
+  mask-image: radial-gradient(circle 14rem at var(--mx, -50vw) var(--my, -50vh), #000, transparent);
+  z-index: -1;
+}
+.site-head,
+main,
+.site-foot {
+  margin-left: auto;
+  margin-right: auto;
   max-width: var(--width);
-  padding: 0 1.25rem;
+  width: calc(100% - 2 * var(--gutter));
 }
 
 a {
@@ -60,14 +94,14 @@ h3 {
   margin: 0;
 }
 h1 {
-  font-size: clamp(2.2rem, 7vw, 4.4rem);
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
   text-wrap: balance;
 }
 h2 {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
 }
 h3 {
-  font-size: 1.05rem;
+  font-size: 1.15rem;
 }
 
 /* ---------- header and footer ---------- */
@@ -79,17 +113,21 @@ h3 {
   flex-wrap: wrap;
   gap: 0.4rem 2rem;
   justify-content: space-between;
-  padding: 1.1rem 0 0.9rem;
+  padding-bottom: 0.9rem;
+  padding-top: 1.1rem;
 }
 .brand {
+  font-size: 1.2rem;
   font-style: var(--head-style);
   font-weight: var(--head-weight);
   text-decoration: none;
 }
 .site-head nav {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 1.4rem;
+  font-size: 1.05rem;
+  gap: 0.2rem 1.6rem;
 }
 .site-head nav a {
   text-decoration: none;
@@ -97,17 +135,28 @@ h3 {
 .site-head nav a:hover {
   text-decoration: underline;
 }
+.site-head .nav-icon {
+  display: inline-flex;
+}
+.site-head .nav-icon svg {
+  height: 1.35em;
+  width: 1.35em;
+}
+.site-head .nav-icon:hover {
+  color: var(--accent);
+}
 
 .site-foot {
   border-top: var(--line);
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;
-  font-size: 0.9rem;
+  font-size: 1rem;
   gap: 0.2rem 2rem;
   justify-content: space-between;
   margin-top: 5rem;
-  padding: 1rem 0 2.5rem;
+  padding-bottom: 2.5rem;
+  padding-top: 1rem;
 }
 .site-foot p {
   margin: 0;
@@ -122,19 +171,41 @@ h3 {
   padding: 3.5rem 0 1rem;
 }
 .lead {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
   margin: 1.2rem 0 0;
-  max-width: 38rem;
+  max-width: 40rem;
 }
-.cover {
+/* Hero: title and subtitle with the logo beside them, centred on the page. */
+.intro-home {
+  align-items: center;
+  display: grid;
+  gap: 2rem 3.5rem;
+  grid-template-columns: minmax(0, 44rem) minmax(12rem, 20rem);
+  justify-content: center;
+  padding: 5rem 0 2rem;
+}
+@media (max-width: 44rem) {
+  .intro-home {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding-top: 3rem;
+    text-align: center;
+  }
+  .intro-home .logo {
+    grid-row: 1;
+    max-width: 15rem;
+  }
+}
+.logo {
   display: block;
   height: auto;
-  margin: 2.5rem 0 0;
   width: 100%;
 }
 
 .event-list {
-  margin-top: 3.5rem;
+  margin: 3.5rem auto 0;
+  max-width: 60rem;
 }
 .event-list > h2 {
   padding-bottom: 0.8rem;
@@ -172,7 +243,7 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 .event-title {
-  font-size: 1.25rem;
+  font-size: 1.45rem;
   font-style: var(--head-style);
   font-weight: var(--head-weight);
 }
@@ -189,8 +260,498 @@ h3 {
   color: var(--muted);
   font-size: 0.95rem;
 }
-.event > summary:hover .event-title {
+.event-register {
   color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.event-register:hover {
+  text-decoration: underline;
+}
+/* Not while the pointer is on the Register link. */
+.event > summary:hover:not(:has(.event-register:hover)) .event-title {
+  color: var(--accent);
+}
+
+/* ---------- demo gallery (front page) ---------- */
+
+.all-events {
+  margin: 1.5rem 0 0;
+  text-align: center;
+}
+
+.gallery {
+  margin: 1.5rem 0 0 calc(50% - 50vw);
+  width: 100vw;
+}
+
+/* Flat row: the default, and the view on small screens. */
+.gallery-track {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  overflow-x: auto;
+  padding: 1rem max(1.25rem, calc(50vw - 20rem)) 1.5rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.frame {
+  flex: 0 0 min(86vw, 40rem);
+  scroll-snap-align: center;
+}
+.frame-button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+.frame-art {
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 1.4rem 1.8rem -1.2rem rgb(20 32 60 / 0.45);
+  display: block;
+  padding: 0.55rem;
+}
+.frame-label {
+  display: flex;
+  flex-direction: column;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  margin-top: 0.8rem;
+}
+.frame-when {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.frame-field {
+  font-style: italic;
+}
+.frame-title {
+  font-weight: 600;
+}
+.frame-title::first-letter {
+  text-transform: uppercase;
+}
+.frame-who {
+  color: var(--muted);
+}
+.frame-button:hover .frame-title {
+  color: var(--accent);
+}
+
+.gallery-controls {
+  align-items: center;
+  display: flex;
+  gap: 1.2rem;
+  justify-content: center;
+}
+.gallery-step {
+  background: none;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  height: 2.4rem;
+  width: 2.4rem;
+}
+.gallery-step:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.gallery-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  min-width: 4rem;
+  text-align: center;
+}
+
+
+/* Caption and tunnel lines only show in the full-window gallery. */
+.gallery-caption,
+.gallery-tunnel {
+  display: none;
+}
+
+/* Full-window gallery: set by the gallery script on wide screens. The stage stays in place
+   while the page scrolls past; the script places the frames. */
+.gallery.is-pinned .gallery-stage {
+  cursor: grab;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  position: sticky;
+  top: 0;
+  touch-action: pan-y;
+  user-select: none;
+}
+.gallery.is-pinned .gallery-track {
+  display: block;
+  inset: 0;
+  overflow: visible;
+  padding: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 42%;
+  position: absolute;
+}
+.gallery.is-pinned .frame {
+  left: 50%;
+  position: absolute;
+  top: 44%;
+  width: var(--frame-w);
+}
+.gallery.is-pinned .frame-art {
+  padding: 0.8rem;
+}
+
+/* Hover in the flat row: the frame rises a little. */
+@media (prefers-reduced-motion: no-preference) {
+  .frame-button {
+    transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .frame-button:hover {
+    transform: translateY(-0.4rem);
+  }
+  /* In the full-window gallery the script moves the frame itself. */
+  .gallery.is-pinned .frame-button:hover {
+    transform: none;
+  }
+}
+.gallery.is-pinned .frame-label {
+  display: none;
+}
+.gallery.is-pinned .frame:not(.is-active) .frame-art {
+  box-shadow: 0 1rem 1.4rem -1rem rgb(20 32 60 / 0.35);
+}
+
+.gallery {
+  --frame-w: min(26vw, 52vh);
+}
+
+.gallery.is-pinned .gallery-tunnel {
+  display: block;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+.gallery-tunnel path,
+.gallery-tunnel rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-dasharray: 4 5;
+  stroke-opacity: 0.35;
+  vector-effect: non-scaling-stroke;
+}
+
+.gallery.is-pinned .gallery-caption {
+  bottom: 2.5rem;
+  display: block;
+  left: var(--gutter);
+  max-width: min(48rem, 60vw);
+  pointer-events: none;
+  position: absolute;
+  z-index: 2000;
+}
+.gallery-caption p {
+  margin: 0;
+}
+.gallery-caption-when {
+  color: var(--muted);
+  font-style: italic;
+}
+.gallery-caption-title {
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  font-style: var(--head-style);
+  font-weight: var(--head-weight);
+  letter-spacing: var(--head-spacing);
+  line-height: 1.1;
+  margin: 0.2rem 0 0.4rem !important;
+  text-wrap: balance;
+}
+.gallery-caption-title::first-letter {
+  text-transform: uppercase;
+}
+.gallery-caption-who {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.gallery.is-pinned .gallery-controls {
+  bottom: 2.5rem;
+  position: absolute;
+  right: var(--gutter);
+  z-index: 2000;
+}
+
+
+/* Demo dialog */
+.demo-dialog {
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  max-height: calc(100dvh - 2rem);
+  max-width: min(58rem, calc(100vw - 2rem));
+  padding: 0;
+  width: 100%;
+}
+.demo-dialog::backdrop {
+  background: rgb(20 32 60 / 0.55);
+  transition: opacity 0.45s;
+}
+.demo-dialog.is-arriving,
+.demo-dialog.is-arriving::backdrop,
+.demo-dialog.is-closing::backdrop {
+  opacity: 0;
+}
+.demo-dialog-inner {
+  align-items: start;
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: 1.15fr 1fr;
+  padding: 2.2rem;
+  position: relative;
+}
+.demo-dialog form {
+  display: contents;
+}
+.demo-dialog-close {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.8rem;
+  line-height: 1;
+  padding: 0.3rem 0.6rem;
+  position: absolute;
+  right: 0.4rem;
+  top: 0.2rem;
+}
+.demo-dialog-close:hover {
+  color: var(--accent);
+}
+.demo-dialog-art {
+  background: #fff;
+  border: 2px solid var(--ink);
+  display: block;
+  padding: 0.6rem;
+}
+/* The picture is a link when the demo has a page; only the colour changes, so the flight
+   from the frame still lands on the same box. */
+a.demo-dialog-art:hover,
+a.demo-dialog-art:focus-visible {
+  border-color: var(--accent);
+}
+.demo-dialog-text p {
+  margin: 0 0 0.8rem;
+}
+.demo-dialog-text .demo-title {
+  font-size: 1.7rem;
+  margin: 0 0 0.9rem;
+}
+.demo-dialog-event {
+  border-top: var(--line-soft);
+  padding-top: 0.8rem;
+}
+.demo-dialog .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+  align-items: center;
+  margin-top: 1.4rem;
+}
+
+/* A speaker's screenshot, cut to the mockup's 4:3 */
+.demo-shot {
+  aspect-ratio: 4 / 3;
+  border: 1px solid #d9dce4;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  object-position: top;
+  width: 100%;
+}
+
+/* Mockup screens (TEMPORARY, until speakers send screenshots) */
+.mockup {
+  aspect-ratio: 4 / 3;
+  background: #fff;
+  border: 1px solid #d9dce4;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.mockup p {
+  margin: 0;
+}
+.mockup b {
+  background: currentColor;
+  border-radius: 2px;
+  display: block;
+  height: 0.6em;
+  opacity: 0.22;
+}
+.mockup-bar {
+  align-items: center;
+  border-bottom: 1px solid #d9dce4;
+  display: flex;
+  font-size: 4cqi;
+  gap: 0.4em;
+  padding: 0.5em 0.7em;
+}
+.mockup-bar i {
+  background: #c9cdd8;
+  border-radius: 50%;
+  height: 0.65em;
+  width: 0.65em;
+}
+.mockup-bar span {
+  color: var(--muted);
+  margin-left: auto;
+}
+.mockup-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: 4.6cqi;
+  gap: 0.6em;
+  line-height: 1.3;
+  padding: 0.9em 0.9em 2em;
+}
+.mockup-cmd,
+.mockup-caption,
+.mockup-msg-user {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  overflow: hidden;
+}
+
+.mockup-terminal {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+.mockup-terminal .mockup-bar {
+  border-color: rgb(255 255 255 / 0.15);
+}
+.mockup-terminal .mockup-bar i {
+  background: rgb(255 255 255 / 0.25);
+}
+.mockup-terminal .mockup-bar span {
+  color: rgb(255 255 255 / 0.6);
+}
+.mockup-terminal b {
+  opacity: 0.35;
+}
+.mockup-line {
+  align-items: center;
+  display: flex;
+  gap: 0.7em;
+}
+.mockup-step {
+  color: #8fd19e;
+  flex: none;
+}
+
+.mockup-cell {
+  align-items: center;
+  display: flex;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  gap: 0.7em;
+}
+.mockup-cell span {
+  color: var(--muted);
+}
+.mockup-plot {
+  border-left: 1px solid #c9cdd8;
+  flex: 1;
+  width: 100%;
+}
+.mockup-plot polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.mockup-plot line {
+  stroke: #c9cdd8;
+  vector-effect: non-scaling-stroke;
+}
+
+.mockup-msg {
+  border: 1px solid #d9dce4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding: 0.55em 0.7em;
+  width: 82%;
+}
+.mockup-msg-user {
+  align-self: flex-end;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  display: -webkit-box;
+  width: 78%;
+}
+.mockup-tool {
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  padding: 0.25em 0.6em;
+  width: fit-content;
+}
+
+.mockup-net {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+.mockup-net path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-dasharray: 3 3;
+}
+.mockup-net circle {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.mockup-net circle.is-goal {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.mockup-caption {
+  font-style: italic;
+}
+
+.mockup-stamp {
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  bottom: 0.6em;
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 3.4cqi;
+  letter-spacing: 0.08em;
+  padding: 0.1em 0.5em;
+  position: absolute;
+  right: 0.6em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
 }
 
 /* ---------- event detail ---------- */
@@ -227,17 +788,40 @@ h3 {
 
 .demo-group,
 .about {
-  margin-top: 2rem;
+  margin-top: 1.2rem;
+}
+
+/* Sections inside an event that open on a click: demos and About. */
+.fold > summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 0.7rem;
+  list-style: none;
+  padding: 0.3rem 0 0.6rem;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after {
+  content: '+';
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.fold[open] > summary::after {
+  content: '\2212';
+}
+.fold > summary:hover h3 {
+  color: var(--accent);
 }
 .demo-group h3,
-.about > h3 {
+.about h3 {
   align-items: center;
   display: flex;
   gap: 0.55rem;
-  padding-bottom: 0.6rem;
 }
 .demo-group h3::before,
-.about > h3::before {
+.about h3::before {
   background: currentColor;
   content: '';
   height: 0.5em;
@@ -265,6 +849,7 @@ h3 {
 }
 .demo-title {
   font-weight: 600;
+  font-size: 1.1rem;
 }
 .demo-title::first-letter {
   text-transform: uppercase;
@@ -335,6 +920,11 @@ h3 {
   .demo {
     grid-template-columns: 1fr;
   }
+  .demo-dialog-inner {
+    gap: 1.2rem;
+    grid-template-columns: 1fr;
+    padding: 2.6rem 1.2rem 1.4rem;
+  }
 }
 
 /* =====================================================================
@@ -354,7 +944,7 @@ h3 {
   --head-spacing: -0.03em;
   font-size: 100%;
 }
-[data-style='b'] .cover {
+[data-style='b'] .logo {
   filter: grayscale(1) contrast(1.15);
   mix-blend-mode: multiply;
 }
@@ -372,7 +962,7 @@ h3 {
   text-decoration: none;
 }
 [data-style='b'] .demo-group h3::before,
-[data-style='b'] .about > h3::before {
+[data-style='b'] .about h3::before {
   display: none;
 }
 
@@ -410,14 +1000,14 @@ h3 {
   background: var(--ink);
   border: 0;
   color: var(--bg);
-  margin: 1.25rem 0 0;
+  margin-top: 1.25rem;
   padding: 0.7rem 1rem;
 }
 [data-style='c'] .site-head a:hover {
   color: var(--bg);
   text-decoration: underline;
 }
-[data-style='c'] .cover {
+[data-style='c'] .logo {
   border: var(--line);
   filter: grayscale(1) contrast(1.15);
 }
@@ -457,7 +1047,7 @@ h3 {
   color: var(--ink);
 }
 [data-style='c'] .demo-group h3::before,
-[data-style='c'] .about > h3::before {
+[data-style='c'] .about h3::before {
   display: none;
 }
 @media (max-width: 44rem) {

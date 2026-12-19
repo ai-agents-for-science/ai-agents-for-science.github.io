@@ -19,11 +19,7 @@ const groups = [
   {data.todo && <p class="todo">To do before publishing: {data.todo}</p>}
 
   {
-    upcoming ? (
-      <p class="actions">
-        <a class="button" href={data.luma}>Register on Luma</a>
-      </p>
-    ) : (
+    !upcoming && (
       <p class="actions">
         <a href={data.luma}>Event page on Luma</a>
       </p>
@@ -32,8 +28,10 @@ const groups = [
 
   {
     groups.map((group) => (
-      <section class="demo-group">
-        <h3>{group.label}</h3>
+      <details class="demo-group fold">
+        <summary>
+          <h3>{group.label}</h3>
+        </summary>
         <ul class="demos">
           {group.demos.map((demo) => (
             <li class="demo">
@@ -52,14 +50,16 @@ const groups = [
             </li>
           ))}
         </ul>
-      </section>
+      </details>
     ))
   }
 
-  <section class="about">
-    <h3>About</h3>
+  <details class="about fold">
+    <summary>
+      <h3>About</h3>
+    </summary>
     <div class="prose">
       <Content />
     </div>
-  </section>
+  </details>
 </div>

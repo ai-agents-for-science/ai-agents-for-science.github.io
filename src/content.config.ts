@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // One Markdown file per event in src/content/events/.
-// The file name (e.g. 2026-12.md) is the event's id; the front page can be linked as /#2026-12
+// The file name (e.g. 2026-12.md) is the event's id; the events page can be linked as /events/#2026-12
 // A missing or misspelled field stops the build with an error message.
 
 const demo = z.object({
@@ -13,6 +13,11 @@ const demo = z.object({
   title: z.string().optional(), // leave out while "to be announced"
   kind: z.enum(['stage', 'table']).default('stage'),
   repo: z.url().optional(), // link to code and data; leave out if none
+  // Screenshot for the gallery, 4:3, in public/demos/, e.g. "/demos/2026-11-zerweck/preview.jpg".
+  // Without it the gallery draws a mockup.
+  image: z.string().startsWith('/demos/').optional(),
+  // The demo itself, to click through: a page in public/demos/ or a full URL.
+  page: z.string().optional(),
   note: z.string().optional(),
 });
 
@@ -29,6 +34,9 @@ const events = defineCollection({
     luma: z.url(),
     demos: z.array(demo).default([]),
     todo: z.string().optional(), // shown as a visible warning on the site until removed
+    // Invented event: not on the events page. The front-page gallery shows its first demo
+    // last, marked "More to come", to fill the room until there are more real demos.
+    example: z.boolean().default(false),
   }),
 });
 

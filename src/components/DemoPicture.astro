@@ -1,0 +1,20 @@
+---
+// A demo's picture: the speaker's screenshot if the event file names one, otherwise a mockup.
+import DemoMockup from './DemoMockup.astro';
+import type { Demo } from '../lib/events';
+
+interface Props {
+  demo: Demo;
+  variant: number;
+  stamp?: string;
+}
+const { demo, variant, stamp } = Astro.props;
+---
+
+{
+  demo.image ? (
+    <img class="demo-shot" src={demo.image} alt="" loading="lazy" decoding="async" />
+  ) : (
+    <DemoMockup demo={demo} variant={variant} stamp={stamp} />
+  )
+}
