@@ -31,8 +31,9 @@ export interface GalleryDemo {
   example: boolean; // invented demo, shown as "More to come"
 }
 
-// All demos of all real events for the front-page gallery: newest event first, then in the
-// order of the event file. The first demo of each example event comes last.
+// All demos of all real events for the front-page gallery: demos with a screenshot first, then
+// those drawn as mockups; within each group newest event first, then in the order of the event
+// file. The first demo of each example event comes last.
 export async function getDemos(): Promise<GalleryDemo[]> {
   const all = (await getCollection('events')).sort(
     (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -47,7 +48,8 @@ export async function getDemos(): Promise<GalleryDemo[]> {
         upcoming: isUpcoming(event),
         example: false,
       })),
-    );
+    )
+    .sort((a, b) => Number(!a.demo.image) - Number(!b.demo.image));
   const examples = all
     .filter((event) => event.data.example && event.data.demos.length > 0)
     .map((event) => ({
